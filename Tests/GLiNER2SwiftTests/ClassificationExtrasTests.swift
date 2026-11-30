@@ -120,4 +120,28 @@ final class ClassificationExtrasTests: XCTestCase {
         XCTAssertEqual(entry["label"] as? String, "positive")
         XCTAssertEqual(try XCTUnwrap(entry["confidence"] as? Float), 1.0, accuracy: 0.02)
     }
+
+    // MARK: - Config resolution (gliner2 2.0 `_resolve_classification_config`)
+
+    func testConfigResolutionPrefersTheLongestBoundedTaskName() {
+        let configs: [[String: Any]] = [
+            ["task": "sentiment", "labels": ["positive", "negative"]],
+            ["task": "sentiment_detail", "labels": ["sarcastic", "sincere", "angry"]],
+            ["task": "topic", "labels": ["tech", "sports"]],
+        ]
+        func task(_ prompt: String) -> String? {
+            GLiNER2.resolveClassificationConfig(prompt: prompt, classifications: configs)?["task"] as? String
+        }
+        // A task whose name merely starts with an earlier task's name keeps its own config.
+        XCTAssertEqual(task("sentiment_detail"), "sentiment_detail")
+        XCTAssertEqual(task("sentiment_detail: how sincere is it"), "sentiment_detail")
+        XCTAssertEqual(task("sentiment_detail [DESCRIPTION] angry: hostile"), "sentiment_detail")
+        XCTAssertEqual(task("sentiment"), "sentiment")
+        XCTAssertEqual(task("sentiment: overall tone"), "sentiment")
+        XCTAssertEqual(task("sentiment [EXAMPLE] great [OUTPUT] positive"), "sentiment")
+        XCTAssertEqual(task("topic"), "topic")
+        XCTAssertNil(task("language"))
+        // No bounded match: fall back to the first plain prefix, as the reference does.
+        XCTAssertEqual(task("topical"), "topic")
+    }
 }

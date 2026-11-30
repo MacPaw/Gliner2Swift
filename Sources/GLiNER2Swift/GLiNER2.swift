@@ -67,8 +67,12 @@ public class GLiNER2 {
     ///   - gpuCache: MLX allocator cache policy. Process-global, so it defaults to
     ///     `.unchanged`; pass `.platformDefault` in an app that owns the process.
     ///   - compileEncoder: Trace the encoder forward with `MLX.compile` and bucket-pad
-    ///     sequence lengths so the per-shape cache hits. Off by default — it changes fp16
-    ///     results at the ULP level (see `benchmarks/BASELINE.md`).
+    ///     sequence lengths so the per-shape cache hits. Off by default, and best left off:
+    ///     it changes fp16 results at the ULP level, and although it measured 1.5–5 %
+    ///     faster in Debug builds (where it skips Swift graph construction), in a Release
+    ///     build it measured *slower* than the interpreted encoder — 7 % on single calls,
+    ///     27 % on batches (see `benchmarks/BASELINE.md`, 2026-11-27). Measure in your own
+    ///     build before enabling.
     ///   - strict: When true, throw if the checkpoint is missing critical weights instead
     ///     of silently keeping random initialization. Off by default.
     ///   - hfToken: Optional HuggingFace token for gated/private repos (env fallback).
@@ -356,23 +360,30 @@ public class GLiNER2 {
             processor.collateBatch(Array(records[range]))
         }
 
-        var scheduled: (batch: PreprocessedBatch, hiddenStates: MLXArray)? = nil
+        typealias Staged = (batch: PreprocessedBatch, hiddenStates: MLXArray, prepared: BoundaryPrepared?)
+
+        /// Encode a batch and, on a GLiNER2.5 model, queue its head right behind its own
+        /// encoder. The boundary head needs no readback to build, so the current batch's
+        /// scores are computed before the look-ahead batch's encoder rather than queueing
+        /// behind it on MLX's single stream — which would leave the device idle through
+        /// the current batch's decode.
+        func stage(_ range: Range<Int>) -> Staged {
+            let batch = collate(range)
+            let hiddenStates = encodeBatch(batch)
+            var prepared: BoundaryPrepared? = nil
+            if let boundary = boundaryModel, !batch.isEmpty {
+                prepared = prepareBoundaryBatch(
+                    model: boundary, batch: batch, hiddenStates: hiddenStates,
+                    threshold: threshold, metadata: schema.metadata)
+            }
+            return (batch, hiddenStates, prepared)
+        }
+
+        var scheduled: Staged? = nil
 
         for (index, range) in ranges.enumerated() {
-            let current: (batch: PreprocessedBatch, hiddenStates: MLXArray)
-            if let scheduled {
-                current = scheduled
-            } else {
-                let batch = collate(range)
-                current = (batch, encodeBatch(batch))
-            }
-
-            if index + 1 < ranges.count {
-                let next = collate(ranges[index + 1])
-                scheduled = (next, encodeBatch(next))
-            } else {
-                scheduled = nil
-            }
+            let current = scheduled ?? stage(range)
+            scheduled = index + 1 < ranges.count ? stage(ranges[index + 1]) : nil
 
             let batchResults = decodeBatch(
                 batch: current.batch,
@@ -380,7 +391,8 @@ public class GLiNER2 {
                 threshold: threshold,
                 metadata: schema.metadata,
                 includeConfidence: includeConfidence,
-                includeSpans: includeSpans
+                includeSpans: includeSpans,
+                prepared: current.prepared
             )
 
             allResults.append(contentsOf: batchResults)
@@ -712,7 +724,8 @@ public class GLiNER2 {
         threshold: Float,
         metadata: SchemaMetadata,
         includeConfidence: Bool,
-        includeSpans: Bool
+        includeSpans: Bool,
+        prepared: BoundaryPrepared? = nil
     ) -> [[String: Any]] {
         guard !batch.isEmpty else { return [] }
 
@@ -721,7 +734,8 @@ public class GLiNER2 {
             return decodeBoundaryBatch(
                 model: boundary, batch: batch, hiddenStates: hiddenStates,
                 threshold: threshold, metadata: metadata,
-                includeConfidence: includeConfidence, includeSpans: includeSpans)
+                includeConfidence: includeConfidence, includeSpans: includeSpans,
+                prepared: prepared)
         }
         guard let model = spanModel else { return batch.originalTexts.map { _ in [:] } }
 
@@ -959,28 +973,63 @@ public class GLiNER2 {
 
     // MARK: - Classification Extraction
 
-    /// Extract classification result using the classifier MLP.
+    /// The classification config that owns a prompt string (`task`, `task: prompt` or
+    /// `task [DESCRIPTION] …`) — gliner2 2.0's `_resolve_classification_config`.
     ///
-    /// Matches Python: GLiNER2._extract_classification_result()
-    func extractClassificationResult(
-        results: inout [String: Any],
+    /// The longest task name that is followed by the end of the string, `:` or a space
+    /// wins. Taking the first config whose task is merely a prefix handed a task named
+    /// `sentiment_detail` the labels, threshold and `multi_label` flag of an earlier task
+    /// named `sentiment`.
+    static func resolveClassificationConfig(
+        prompt: String, classifications: [[String: Any]]
+    ) -> [String: Any]? {
+        var best: (config: [String: Any], length: Int)? = nil
+        for config in classifications {
+            guard let task = config["task"] as? String, !task.isEmpty,
+                  prompt.unicodeScalars.starts(with: task.unicodeScalars) else { continue }
+            let length = task.unicodeScalars.count
+            let rest = prompt.unicodeScalars.dropFirst(length)
+            guard rest.isEmpty || rest.first == ":" || rest.first == " " else { continue }
+            if best == nil || length > best!.length { best = (config, length) }
+        }
+        if let best { return best.config }
+        return classifications.first { config in
+            guard let task = config["task"] as? String else { return false }
+            return prompt.unicodeScalars.starts(with: task.unicodeScalars)
+        }
+    }
+
+    /// One classification task of one sample, with its probabilities still on the device.
+    ///
+    /// Building the graph (`prepareClassification`) and reading it (`finishClassification`)
+    /// are separate so a caller with several tasks or samples can evaluate all of them in
+    /// one synchronisation instead of one per task.
+    struct PendingClassification {
+        let resultKey: String
+        let labels: [String]
+        let isMultiLabel: Bool
+        let threshold: Float
+        /// `[numLabels]` activated probabilities (lazy until evaluated).
+        let probabilities: MLXArray
+    }
+
+    /// Build the classifier graph for one task. Matches Python:
+    /// GLiNER2._extract_classification_result() up to the activation.
+    func prepareClassification(
         schemaName: String,
         schema: [String: Any],
         embs: MLXArray,
         schemaTokens: [String],
-        includeConfidence: Bool,
         temperature: Float = 1.0
-    ) {
+    ) -> PendingClassification? {
         // Find the classification config for this schema
-        guard let classifications = schema["classifications"] as? [[String: Any]] else { return }
+        guard let classifications = schema["classifications"] as? [[String: Any]] else { return nil }
 
-        let clsConfig = classifications.first { config in
-            guard let task = config["task"] as? String else { return false }
-            return schemaTokens[2].hasPrefix(task)
-        }
+        let clsConfig = Self.resolveClassificationConfig(
+            prompt: schemaTokens[2], classifications: classifications)
 
         guard let config = clsConfig,
-              let labels = config["labels"] as? [String] else { return }
+              let labels = config["labels"] as? [String] else { return nil }
 
         // The result is keyed by `schemaName`, which the caller derives exactly as Python
         // does — `schemaTokens[2].split(" [DESCRIPTION] ")[0]` (engine.py:535). With a
@@ -1001,7 +1050,7 @@ public class GLiNER2 {
         if temperature != 1.0 { logits = logits / temperature }  // GLiNER2.5 classification_temperature
 
         // Apply activation
-        var probs: MLXArray
+        let probs: MLXArray
         if activation == "sigmoid" {
             probs = MLX.sigmoid(logits)
         } else if activation == "softmax" {
@@ -1010,14 +1059,26 @@ public class GLiNER2 {
             // "auto": sigmoid for multi-label, softmax for single-label
             probs = isMultiLabel ? MLX.sigmoid(logits) : MLX.softmax(logits, axis: -1)
         }
+        return PendingClassification(
+            resultKey: resultKey, labels: labels, isMultiLabel: isMultiLabel,
+            threshold: classThreshold, probabilities: probs.asType(.float32))
+    }
+
+    /// Read one task's probabilities and write its result.
+    func finishClassification(
+        _ pending: PendingClassification, results: inout [String: Any], includeConfidence: Bool
+    ) {
+        let labels = pending.labels
+        let resultKey = pending.resultKey
+        let classThreshold = pending.threshold
 
         // Single bulk copy to the CPU, then read every label in pure Swift
         // (replaces per-label `.item()` syncs and the redundant argmax evals).
-        let probsArr = probs.asArray(Float32.self)
+        let probsArr = pending.probabilities.asArray(Float32.self)
 
         // Extract results
         let numLabels = labels.count
-        guard probsArr.count >= numLabels else { return }
+        guard !probsArr.isEmpty, probsArr.count >= numLabels else { return }
 
         // argmax over the full vector, first-max on ties (matches MLX.argMax)
         func argmaxFull() -> Int {
@@ -1027,7 +1088,7 @@ public class GLiNER2 {
             return bi
         }
 
-        if isMultiLabel {
+        if pending.isMultiLabel {
             // Multi-label: return all labels above threshold
             var chosen: [(String, Float)] = []
             for j in 0..<numLabels {
@@ -1063,6 +1124,24 @@ public class GLiNER2 {
                 results[resultKey] = labels[bestIdx]
             }
         }
+    }
+
+    /// Extract classification result using the classifier MLP.
+    ///
+    /// Matches Python: GLiNER2._extract_classification_result()
+    func extractClassificationResult(
+        results: inout [String: Any],
+        schemaName: String,
+        schema: [String: Any],
+        embs: MLXArray,
+        schemaTokens: [String],
+        includeConfidence: Bool,
+        temperature: Float = 1.0
+    ) {
+        guard let pending = prepareClassification(
+            schemaName: schemaName, schema: schema, embs: embs,
+            schemaTokens: schemaTokens, temperature: temperature) else { return }
+        finishClassification(pending, results: &results, includeConfidence: includeConfidence)
     }
 
     // MARK: - Span-Based Extraction

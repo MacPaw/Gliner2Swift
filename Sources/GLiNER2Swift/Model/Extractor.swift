@@ -477,7 +477,7 @@ public enum DTypePolicy: Sendable {
 /// at load, so it is the better choice for a shipped int8-only app.
 ///
 /// On a GLiNER2.5 model only the encoder is quantized; the boundary head (about 5 % of the
-/// parameters) stays at the checkpoint's float dtype.
+/// parameters) is never quantized and always runs in fp32 (see `BoundaryExtractor`).
 public enum QuantizationPolicy: Sendable, Equatable {
     case none
 

@@ -239,11 +239,12 @@ public final class DocumentCandidatePool: Module {
         var scores = MLX.which(allValid, allScores, maskLogit)
         var valid = allValid
 
-        let byScore = BoundaryOps.argsortScoreDesc(scores)
-        keys = MLX.takeAlong(keys, byScore, axis: -1)
-        scores = MLX.takeAlong(scores, byScore, axis: -1)
-        valid = MLX.takeAlong(valid, byScore, axis: -1)
-
+        // One sort by (key ascending, score descending) puts the best copy of every span
+        // first in its run. The reference gets there with a stable sort by score followed
+        // by a stable sort by key; the composite key below is a total order on
+        // (key, score) and two entries equal in both are interchangeable (same key, same
+        // score, same validity — an invalid entry has its own key), so the score pre-sort
+        // adds nothing here.
         let byKey = BoundaryOps.argsortKeyAscScoreDesc(keys: keys, scores: scores)
         keys = MLX.takeAlong(keys, byKey, axis: -1)
         scores = MLX.takeAlong(scores, byKey, axis: -1)
@@ -633,6 +634,32 @@ public final class BoundaryHead: Module {
         queryStates: MLXArray, queryMask: MLXArray,
         indices: MLXArray, validMask: MLXArray? = nil
     ) -> MLXArray {
+        let textLengths = textMask.asType(.int32).sum(axis: -1)
+        let boundary = boundaryEncoder(tokenStates, textLengths: textLengths)
+        let marginals = boundaryQueryHead(
+            boundaryStates: boundary.states, boundaryMask: boundary.mask,
+            tokenStates: tokenStates, textMask: textMask,
+            queryStates: queryStates, queryMask: queryMask)
+        return scoreExplicitSpans(
+            boundary: boundary, marginals: marginals,
+            tokenStates: tokenStates, textMask: textMask,
+            queryStates: queryStates, queryMask: queryMask,
+            indices: indices, validMask: validMask)
+    }
+
+    /// `scoreExplicitSpans` on boundary states and marginals that already exist.
+    ///
+    /// The boundary encoder and the query marginals do not depend on the spans being
+    /// scored, so a caller that has just run the head (`Output.boundary`,
+    /// `Output.marginals`) scores explicit spans in the same graph instead of running the
+    /// attention blocks again. Every `(query, span)` score is independent of the others,
+    /// so scoring all queries at once equals scoring each `[1, 1, C]` slice on its own.
+    public func scoreExplicitSpans(
+        boundary: BoundaryEncoder.Output, marginals: BoundaryQueryHead.Marginals,
+        tokenStates: MLXArray, textMask: MLXArray,
+        queryStates: MLXArray, queryMask: MLXArray,
+        indices: MLXArray, validMask: MLXArray? = nil
+    ) -> MLXArray {
         let B = indices.dim(0)
         let textLengths = textMask.asType(.int32).sum(axis: -1)
         let starts = indices[.ellipsis, 0]
@@ -642,11 +669,6 @@ public final class BoundaryHead: Module {
             BoundaryOps.and(ends .<= textLengths.reshaped([B, 1, 1]), queryMask.expandedDimensions(axis: -1)))
         if let validMask { legal = BoundaryOps.and(legal, validMask) }
 
-        let boundary = boundaryEncoder(tokenStates, textLengths: textLengths)
-        let marginals = boundaryQueryHead(
-            boundaryStates: boundary.states, boundaryMask: boundary.mask,
-            tokenStates: tokenStates, textMask: textMask,
-            queryStates: queryStates, queryMask: queryMask)
         let compat = boundaryProposer.scoreExplicitPairs(
             boundaryStates: boundary.states, queryStates: queryStates, indices: indices, validMask: legal)
         return pairScorer(

@@ -41,28 +41,93 @@ public struct BoundaryReadback {
     /// `[B * Q]` count log-rates, or empty when the count head is disabled.
     public let countLogRates: [Float]
 
-    /// Evaluate and copy everything the decoder needs with one synchronisation.
-    public init(output: BoundaryHead.Output, settings: BoundaryHeadSettings) {
-        let logits = MLX.contiguous(output.pairLogits.asType(.float32))
-        let probs = MLX.sigmoid(logits / settings.pairTemperature)
-        let indices = MLX.contiguous(output.indices.asType(.int32))
-        let valid = MLX.contiguous(output.validMask)
-        var pending: [MLXArray] = [logits, probs, indices, valid]
-        let nulls = settings.enableAbstention ? MLX.sigmoid(output.nullLogits.asType(.float32)) : nil
-        let counts = settings.adaptiveThreshold ? output.countLogRates.asType(.float32) : nil
-        if let nulls { pending.append(nulls) }
-        if let counts { pending.append(counts) }
-        MLX.eval(pending)
+    /// `[B * Q * choiceWidth]` sigmoid(explicit-span logits / pair temperature) of the
+    /// choice-field values scored ahead of the readback (see `ChoiceFieldPlan`); empty
+    /// when the batch has no choice fields.
+    public let choiceProbabilities: [Float]
+    public let choiceWidth: Int
 
-        self.batch = output.pairLogits.dim(0)
-        self.queries = output.pairLogits.dim(1)
-        self.pool = output.pairLogits.dim(2)
-        self.probabilities = probs.asArray(Float.self)
-        self.pairLogits = logits.asArray(Float.self)
-        self.indices = indices.asArray(Int32.self)
-        self.valid = valid.asArray(Bool.self)
-        self.nullProbabilities = nulls?.asArray(Float.self) ?? []
-        self.countLogRates = counts?.asArray(Float.self) ?? []
+    /// Evaluate and copy everything the decoder needs with one synchronisation.
+    ///
+    /// - Parameters:
+    ///   - choiceLogits: optional `[B, Q, C]` explicit-span logits of the batch's
+    ///     choice-field values, evaluated and read back together with the pool.
+    ///   - alsoEvaluate: arrays that only need the encoder (classification probabilities),
+    ///     evaluated in the same synchronisation so reading them later does not block.
+    public init(output: BoundaryHead.Output, settings: BoundaryHeadSettings,
+                choiceLogits: MLXArray? = nil, alsoEvaluate: [MLXArray] = []) {
+        self.init(Pending(output: output, settings: settings,
+                          choiceLogits: choiceLogits, alsoEvaluate: alsoEvaluate))
+    }
+
+    /// The readback's arrays before they are evaluated.
+    ///
+    /// Nothing the head computes depends on host data, so its whole graph — and these
+    /// final arrays — can be built and queued (`schedule()`) as soon as the encoder is,
+    /// and read (`BoundaryReadback(pending)`) later. In a multi-batch call that lets the
+    /// current batch's scores be computed before the next batch's encoder, instead of
+    /// queueing behind it.
+    public struct Pending {
+        let logits: MLXArray
+        let probabilities: MLXArray
+        let indices: MLXArray
+        let valid: MLXArray
+        let nulls: MLXArray?
+        let counts: MLXArray?
+        let choices: MLXArray?
+        let extra: [MLXArray]
+        let batch: Int
+        let queries: Int
+        let pool: Int
+
+        public init(output: BoundaryHead.Output, settings: BoundaryHeadSettings,
+                    choiceLogits: MLXArray? = nil, alsoEvaluate: [MLXArray] = []) {
+            logits = MLX.contiguous(output.pairLogits.asType(.float32))
+            probabilities = MLX.sigmoid(logits / settings.pairTemperature)
+            indices = MLX.contiguous(output.indices.asType(.int32))
+            valid = MLX.contiguous(output.validMask)
+            nulls = settings.enableAbstention ? MLX.sigmoid(output.nullLogits.asType(.float32)) : nil
+            counts = settings.adaptiveThreshold ? output.countLogRates.asType(.float32) : nil
+            choices = choiceLogits.map {
+                MLX.contiguous(MLX.sigmoid($0.asType(.float32) / settings.pairTemperature))
+            }
+            extra = alsoEvaluate
+            batch = output.pairLogits.dim(0)
+            queries = output.pairLogits.dim(1)
+            pool = output.pairLogits.dim(2)
+        }
+
+        var arrays: [MLXArray] {
+            [logits, probabilities, indices, valid] + [nulls, counts, choices].compactMap { $0 } + extra
+        }
+
+        /// Queue everything for evaluation without waiting.
+        public func schedule() { MLX.asyncEval(arrays) }
+    }
+
+    /// Wait for a pending readback and copy it to the host: one synchronisation.
+    public init(_ pending: Pending) {
+        MLX.eval(pending.arrays)
+        self.batch = pending.batch
+        self.queries = pending.queries
+        self.pool = pending.pool
+        self.probabilities = pending.probabilities.asArray(Float.self)
+        self.pairLogits = pending.logits.asArray(Float.self)
+        self.indices = pending.indices.asArray(Int32.self)
+        self.valid = pending.valid.asArray(Bool.self)
+        self.nullProbabilities = pending.nulls?.asArray(Float.self) ?? []
+        self.countLogRates = pending.counts?.asArray(Float.self) ?? []
+        self.choiceProbabilities = pending.choices?.asArray(Float.self) ?? []
+        self.choiceWidth = pending.choices?.dim(2) ?? 0
+    }
+
+    /// The pre-scored probabilities of the first `count` choice slots of a query, or nil
+    /// when the batch carried no choice scores.
+    public func choiceProbabilities(sample b: Int, query q: Int, count: Int) -> [Float]? {
+        guard choiceWidth > 0, count <= choiceWidth, q >= 0, q < queries else { return nil }
+        let base = (b * queries + q) * choiceWidth
+        guard base + count <= choiceProbabilities.count else { return nil }
+        return Array(choiceProbabilities[base ..< base + count])
     }
 
     public func probability(sample b: Int, query q: Int, candidate c: Int) -> Float {

@@ -113,31 +113,75 @@ public final class RecordHead: Module {
         spec: RecordSpec, queryStates: MLXArray, candidateStates: MLXArray,
         readback: BoundaryReadback, sample b: Int
     ) -> RecordGroupOutput {
+        prepareGroup(spec: spec, queryStates: queryStates, candidateStates: candidateStates,
+                     readback: readback, sample: b).read()
+    }
+
+    /// A record group whose logits are still on the device.
+    ///
+    /// Everything a group needs from the host is in the main readback, so the graphs of
+    /// every group of every sample can be built — and queued together — before any of
+    /// them is read, instead of one blocking evaluation per group.
+    struct PendingGroup {
+        let spec: RecordSpec
+        let objectLogits: MLXArray
+        let assign: [MLXArray]
+        let fieldSpans: [[(start: Int, end: Int)]]
+        let instanceSpans: [(start: Int, end: Int)?]
+
+        /// The arrays `read()` will copy.
+        var arrays: [MLXArray] { [objectLogits] + assign }
+
+        func read() -> RecordGroupOutput {
+            MLX.eval(arrays)
+            let ni = objectLogits.dim(0)
+            let objectValues = objectLogits.asArray(Float.self)
+            var assignValues: [[[Float]]] = []
+            for a in assign {
+                let width = a.dim(1)
+                let flat = a.asArray(Float.self)
+                assignValues.append((0..<ni).map { Array(flat[($0 * width)..<(($0 + 1) * width)]) })
+            }
+            return RecordGroupOutput(
+                spec: spec, objectLogits: objectValues, assignLogits: assignValues,
+                fieldSpans: fieldSpans, instanceSpans: instanceSpans)
+        }
+    }
+
+    /// Build one record group's graph (`forward_group`) without evaluating it.
+    func prepareGroup(
+        spec: RecordSpec, queryStates: MLXArray, candidateStates: MLXArray,
+        readback: BoundaryReadback, sample b: Int
+    ) -> PendingGroup {
         let dtype = queryStates.dtype
         let queryCount = queryStates.dim(0)
 
-        // Per-field surviving candidates.
+        // Per-field surviving candidates. Every field sees the same ones — all valid pool
+        // slots — so they are gathered (and, below, projected) once, not once per field.
+        var keep: [Int32] = []
+        var keptSpans: [(start: Int, end: Int)] = []
+        for c in 0..<readback.pool where readback.isValid(sample: b, candidate: c) {
+            keep.append(Int32(c))
+            keptSpans.append(readback.span(sample: b, candidate: c))
+        }
+        let empty = MLXArray.zeros([0, hiddenSize], dtype: dtype)
+        let keptStates = keep.isEmpty ? empty : MLX.take(candidateStates, MLXArray(keep), axis: 0)
+
         var fieldStates: [MLXArray] = []
         var fieldSpans: [[(start: Int, end: Int)]] = []
         var fieldLogits: [[Float]] = []
         for field in spec.fields {
             let valid = field.queryId >= 0 && field.queryId < queryCount && field.queryId < readback.queries
             let qid = min(max(field.queryId, 0), max(queryCount - 1, 0))
-            var keep: [Int32] = []
-            var spans: [(start: Int, end: Int)] = []
-            var logits: [Float] = []
-            if valid {
-                for c in 0..<readback.pool where readback.isValid(sample: b, candidate: c) {
-                    keep.append(Int32(c))
-                    spans.append(readback.span(sample: b, candidate: c))
-                    logits.append(readback.pairLogit(sample: b, query: qid, candidate: c))
-                }
+            if valid, !keep.isEmpty {
+                fieldStates.append(keptStates)
+                fieldSpans.append(keptSpans)
+                fieldLogits.append(keep.map { readback.pairLogit(sample: b, query: qid, candidate: Int($0)) })
+            } else {
+                fieldStates.append(empty)
+                fieldSpans.append([])
+                fieldLogits.append([])
             }
-            fieldStates.append(keep.isEmpty
-                               ? MLXArray.zeros([0, hiddenSize], dtype: dtype)
-                               : MLX.take(candidateStates, MLXArray(keep), axis: 0))
-            fieldSpans.append(spans)
-            fieldLogits.append(logits)
         }
         let fieldQueryIds = MLXArray(spec.fields.map { Int32(min(max($0.queryId, 0), max(queryCount - 1, 0))) })
         let fq = MLX.take(queryStates, fieldQueryIds, axis: 0)                        // [F, H]
@@ -181,28 +225,23 @@ public final class RecordHead: Module {
         let instQ = instProj(instStates)                                                // [Ni, D]
         let fieldQ = fieldProj(fq)                                                      // [F, D]
         var assign: [MLXArray] = []
+        let nullColumn = nullEmbed.asType(dtype).reshaped([recordDim, 1])
+        let keptProjection = keep.isEmpty ? nil : candProj(keptStates).transposed(1, 0)   // [D, C]
         for (f, cand) in fieldStates.enumerated() {
             let query = instQ + fieldQ[f].expandedDimensions(axis: 0)                   // [Ni, D]
-            let nullCol = MLX.matmul(query, nullEmbed.asType(dtype).reshaped([recordDim, 1]))   // [Ni, 1]
-            if cand.dim(0) == 0 {
+            let nullCol = MLX.matmul(query, nullColumn)                                 // [Ni, 1]
+            if cand.dim(0) == 0 || keptProjection == nil {
                 assign.append(nullCol)
             } else {
-                let scores = MLX.matmul(query, candProj(cand).transposed(1, 0))         // [Ni, Cf]
+                let scores = MLX.matmul(query, keptProjection!)                         // [Ni, Cf]
                 assign.append(MLX.concatenated([nullCol, scores], axis: -1))
             }
         }
 
-        MLX.eval([objectLogits] + assign)
-        let ni = objectLogits.dim(0)
-        let objectValues = objectLogits.asType(.float32).asArray(Float.self)
-        var assignValues: [[[Float]]] = []
-        for a in assign {
-            let width = a.dim(1)
-            let flat = a.asType(.float32).asArray(Float.self)
-            assignValues.append((0..<ni).map { Array(flat[($0 * width)..<(($0 + 1) * width)]) })
-        }
-        return RecordGroupOutput(
-            spec: spec, objectLogits: objectValues, assignLogits: assignValues,
+        return PendingGroup(
+            spec: spec,
+            objectLogits: MLX.contiguous(objectLogits.asType(.float32)),
+            assign: assign.map { MLX.contiguous($0.asType(.float32)) },
             fieldSpans: fieldSpans, instanceSpans: instanceSpans)
     }
 }
