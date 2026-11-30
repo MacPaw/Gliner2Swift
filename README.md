@@ -205,26 +205,30 @@ GLiNER2Swift is a direct port of the Python GLiNER2 implementation, achieving nu
 
 ## Performance
 
-On Apple Silicon (M3 Pro, fp16):
-- Model loading: ~0.4 seconds
-- Inference: ~20ms for a single sentence, scaling with length
-
-Opt-in int8 encoder quantization roughly halves steady-state memory (~415 MB → ~253 MB)
-for a small accuracy trade-off; pass `quantization: .int8` to `fromPretrained`.
-
-GLiNER2.5 (same machine, fp16, p50 over 100 runs; details in `benchmarks/BASELINE.md`):
+On Apple Silicon (M3 Pro), **Release build**, fp16, p50 over 100 runs
+(`PerfBenchmarkTests`; details and history in `benchmarks/BASELINE.md`):
 
 | model | single sentence | ~450-word document | 32-text batch | active memory |
 |---|---|---|---|---|
-| gliner2.5-small-v1 | 20.5 ms | 21.8 ms | 97 ms | 148 MB |
-| gliner2.5-base-v1 | 20.5 ms | 29.1 ms | 92 ms | 376 MB |
-| gliner2.5-base-v1, int8 encoder | 19.2 ms | 27.5 ms | 87 ms | 214 MB |
-| gliner2.5-multi-v1 | 20.5 ms | 37.1 ms | 105 ms | 554 MB |
+| gliner2-base-v1 | 12.7 ms | 32.7 ms | 116 ms | 417 MB |
+| gliner2.5-small-v1 | 5.2 ms | 10.8 ms | 21 ms | 149 MB |
+| gliner2.5-small-v1, int8 encoder | 4.0 ms | 10.1 ms | 19 ms | 87 MB |
+| gliner2.5-base-v1 | 10.5 ms | 24.0 ms | 45 ms | 377 MB |
+| gliner2.5-base-v1, int8 encoder | 7.3 ms | 22.8 ms | 43 ms | 215 MB |
+| gliner2.5-multi-v1 | 10.8 ms | 33.0 ms | 57 ms | 557 MB |
 
-Short inputs cost the same as GLiNER2; long documents and batches are 1.4–2.3× faster because
-the boundary head replaces the span grid and its per-schema readbacks. The first call after
-loading is slower than GLiNER2 (about 1.2 s vs 0.5 s) while Metal specialises the head's
-kernels.
+Loading a model and running the first extraction takes about 0.1–0.2 s.
+
+Measure in Release: a Debug build of this package (and of mlx-swift) roughly doubles the
+per-call latency, because building the lazy graph is Swift code. `compileEncoder` is not a
+speed-up in Release builds — leave it off unless you have measured otherwise.
+
+Opt-in int8 encoder quantization cuts steady-state memory by about 40 % for a small
+accuracy trade-off; pass `quantization: .int8` to `fromPretrained`, or load a directory
+converted with `scripts/convert_weights.py --quantize int8`.
+
+GLiNER2.5 is faster than GLiNER2 at every size, and by 2.5× on batches, because the boundary
+head replaces the span grid and its per-schema readbacks.
 
 ## Work in Progress
 
