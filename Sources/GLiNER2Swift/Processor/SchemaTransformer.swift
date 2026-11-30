@@ -217,12 +217,26 @@ public class SchemaTransformer {
             return prefixTokens
         }
 
+        // Declaration order, as Python's `_build_classification_prefix` iterates its
+        // (insertion-ordered) dict. Iterating the Swift dictionary directly put a
+        // structure's choice fields into the prefix in hash order, which is seeded per
+        // process: with two or more choice fields the prompt — and so the scores — changed
+        // from one launch to the next.
+        let fieldOrders = schema["_field_orders"] as? [String: [String]] ?? [:]
+
         for structure in jsonStructures {
             for (parent, fields) in structure {
                 // Find classification fields (those with "value" and "choices")
                 var classificationFields: [(String, Any)] = []
 
-                for (fieldName, fieldValue) in fields {
+                let fieldNames: [String]
+                if let order = fieldOrders[parent], !order.isEmpty {
+                    fieldNames = order
+                } else {
+                    fieldNames = Array(fields.keys).sorted()
+                }
+                for fieldName in fieldNames {
+                    guard let fieldValue = fields[fieldName] else { continue }
                     if let fieldDict = fieldValue as? [String: Any],
                        fieldDict["value"] != nil,
                        fieldDict["choices"] != nil {
