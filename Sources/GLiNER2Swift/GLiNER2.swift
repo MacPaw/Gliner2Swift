@@ -50,7 +50,7 @@ public class GLiNER2 {
     ///   - processor: Schema processor
     public init(config: ExtractorConfig, processor: SchemaTransformer) {
         self.config = config
-        self.model = Extractor(config: config)
+        self.model = Extractor.make(config: config)
         self.processor = processor
     }
 
@@ -67,8 +67,12 @@ public class GLiNER2 {
     ///   - gpuCache: MLX allocator cache policy. Process-global, so it defaults to
     ///     `.unchanged`; pass `.platformDefault` in an app that owns the process.
     ///   - compileEncoder: Trace the encoder forward with `MLX.compile` and bucket-pad
-    ///     sequence lengths so the per-shape cache hits. Off by default — it changes fp16
-    ///     results at the ULP level (see `benchmarks/BASELINE.md`).
+    ///     sequence lengths so the per-shape cache hits. Off by default, and best left off:
+    ///     it changes fp16 results at the ULP level, and although it measured 1.5–5 %
+    ///     faster in Debug builds (where it skips Swift graph construction), in a Release
+    ///     build it measured *slower* than the interpreted encoder — 7 % on single calls,
+    ///     27 % on batches (see `benchmarks/BASELINE.md`, 2026-11-27). Measure in your own
+    ///     build before enabling.
     ///   - strict: When true, throw if the checkpoint is missing critical weights instead
     ///     of silently keeping random initialization. Off by default.
     ///   - hfToken: Optional HuggingFace token for gated/private repos (env fallback).
@@ -125,8 +129,9 @@ public class GLiNER2 {
             }
         }
 
-        // 1. Load configuration
-        let config = try ExtractorConfig.load(from: configUrl)
+        // 1. Load configuration (config.json + encoder_config/config.json when present)
+        _ = configUrl
+        let config = try ExtractorConfig.load(fromDirectory: baseUrl)
 
         // 2. Initialize processor with tokenizer
         let poolingType: TokenPoolingType
@@ -330,7 +335,7 @@ public class GLiNER2 {
         // Transform all texts
         var records: [TransformedRecord] = []
         for text in texts {
-            let normalizedText = normalizeText(text)
+            let normalizedText = Self.normalizeText(text)
             let record = processor.transform(text: normalizedText, schema: internalSchemaDict, maxLen: maxLen)
             records.append(record)
         }
@@ -355,23 +360,30 @@ public class GLiNER2 {
             processor.collateBatch(Array(records[range]))
         }
 
-        var scheduled: (batch: PreprocessedBatch, hiddenStates: MLXArray)? = nil
+        typealias Staged = (batch: PreprocessedBatch, hiddenStates: MLXArray, prepared: BoundaryPrepared?)
+
+        /// Encode a batch and, on a GLiNER2.5 model, queue its head right behind its own
+        /// encoder. The boundary head needs no readback to build, so the current batch's
+        /// scores are computed before the look-ahead batch's encoder rather than queueing
+        /// behind it on MLX's single stream — which would leave the device idle through
+        /// the current batch's decode.
+        func stage(_ range: Range<Int>) -> Staged {
+            let batch = collate(range)
+            let hiddenStates = encodeBatch(batch)
+            var prepared: BoundaryPrepared? = nil
+            if let boundary = boundaryModel, !batch.isEmpty {
+                prepared = prepareBoundaryBatch(
+                    model: boundary, batch: batch, hiddenStates: hiddenStates,
+                    threshold: threshold, metadata: schema.metadata)
+            }
+            return (batch, hiddenStates, prepared)
+        }
+
+        var scheduled: Staged? = nil
 
         for (index, range) in ranges.enumerated() {
-            let current: (batch: PreprocessedBatch, hiddenStates: MLXArray)
-            if let scheduled {
-                current = scheduled
-            } else {
-                let batch = collate(range)
-                current = (batch, encodeBatch(batch))
-            }
-
-            if index + 1 < ranges.count {
-                let next = collate(ranges[index + 1])
-                scheduled = (next, encodeBatch(next))
-            } else {
-                scheduled = nil
-            }
+            let current = scheduled ?? stage(range)
+            scheduled = index + 1 < ranges.count ? stage(ranges[index + 1]) : nil
 
             let batchResults = decodeBatch(
                 batch: current.batch,
@@ -379,7 +391,8 @@ public class GLiNER2 {
                 threshold: threshold,
                 metadata: schema.metadata,
                 includeConfidence: includeConfidence,
-                includeSpans: includeSpans
+                includeSpans: includeSpans,
+                prepared: current.prepared
             )
 
             allResults.append(contentsOf: batchResults)
@@ -552,12 +565,21 @@ public class GLiNER2 {
     }
 
     /// Build a one-structure schema from field specs in the mini-language.
+    ///
+    /// On a GLiNER2.5 checkpoint with the record head the structure decodes in natural
+    /// record mode (first field = anchor, `str` fields `required_one`, others
+    /// `zero_or_more`, all exclusive) exactly like Python's `_json_schema`; pass an
+    /// explicit `Schema.structure(name, mode: nil)` to keep the legacy decoder.
     private func jsonSchema(name: String, fields: [String]) -> Schema {
-        let builder = createSchema().structure(name)
+        let recordMode: String? = (boundaryModel?.settings.enableRecords ?? false) ? "natural" : nil
+        let builder = createSchema().structure(name, mode: recordMode)
         for spec in fields {
             let parsed = Self.parseJSONFieldSpec(spec)
             builder.field(parsed.name, dtype: parsed.dtype,
-                          choices: parsed.choices, description: parsed.description)
+                          choices: parsed.choices, description: parsed.description,
+                          cardinality: recordMode == nil ? nil
+                              : (parsed.dtype == "str" ? "required_one" : "zero_or_more"),
+                          exclusive: recordMode != nil)
         }
         return builder.done()
     }
@@ -651,7 +673,8 @@ public class GLiNER2 {
 
     // MARK: - Private Helpers
 
-    private func normalizeText(_ text: String) -> String {
+    /// Python `_collate_batch`: text must end in `.`, `!` or `?` (empty text becomes `.`).
+    static func normalizeText(_ text: String) -> String {
         var normalized = text
         if !normalized.isEmpty && !normalized.hasSuffix(".") &&
            !normalized.hasSuffix("!") && !normalized.hasSuffix("?") {
@@ -701,9 +724,20 @@ public class GLiNER2 {
         threshold: Float,
         metadata: SchemaMetadata,
         includeConfidence: Bool,
-        includeSpans: Bool
+        includeSpans: Bool,
+        prepared: BoundaryPrepared? = nil
     ) -> [[String: Any]] {
         guard !batch.isEmpty else { return [] }
+
+        // GLiNER2.5 checkpoints decode through the boundary head (GLiNER2+Boundary.swift).
+        if let boundary = boundaryModel {
+            return decodeBoundaryBatch(
+                model: boundary, batch: batch, hiddenStates: hiddenStates,
+                threshold: threshold, metadata: metadata,
+                includeConfidence: includeConfidence, includeSpans: includeSpans,
+                prepared: prepared)
+        }
+        guard let model = spanModel else { return batch.originalTexts.map { _ in [:] } }
 
         var results: [[String: Any]] = []
         let decoder = SpanDecoder(maxWidth: config.maxWidth)
@@ -939,27 +973,63 @@ public class GLiNER2 {
 
     // MARK: - Classification Extraction
 
-    /// Extract classification result using the classifier MLP.
+    /// The classification config that owns a prompt string (`task`, `task: prompt` or
+    /// `task [DESCRIPTION] …`) — gliner2 2.0's `_resolve_classification_config`.
     ///
-    /// Matches Python: GLiNER2._extract_classification_result()
-    private func extractClassificationResult(
-        results: inout [String: Any],
+    /// The longest task name that is followed by the end of the string, `:` or a space
+    /// wins. Taking the first config whose task is merely a prefix handed a task named
+    /// `sentiment_detail` the labels, threshold and `multi_label` flag of an earlier task
+    /// named `sentiment`.
+    static func resolveClassificationConfig(
+        prompt: String, classifications: [[String: Any]]
+    ) -> [String: Any]? {
+        var best: (config: [String: Any], length: Int)? = nil
+        for config in classifications {
+            guard let task = config["task"] as? String, !task.isEmpty,
+                  prompt.unicodeScalars.starts(with: task.unicodeScalars) else { continue }
+            let length = task.unicodeScalars.count
+            let rest = prompt.unicodeScalars.dropFirst(length)
+            guard rest.isEmpty || rest.first == ":" || rest.first == " " else { continue }
+            if best == nil || length > best!.length { best = (config, length) }
+        }
+        if let best { return best.config }
+        return classifications.first { config in
+            guard let task = config["task"] as? String else { return false }
+            return prompt.unicodeScalars.starts(with: task.unicodeScalars)
+        }
+    }
+
+    /// One classification task of one sample, with its probabilities still on the device.
+    ///
+    /// Building the graph (`prepareClassification`) and reading it (`finishClassification`)
+    /// are separate so a caller with several tasks or samples can evaluate all of them in
+    /// one synchronisation instead of one per task.
+    struct PendingClassification {
+        let resultKey: String
+        let labels: [String]
+        let isMultiLabel: Bool
+        let threshold: Float
+        /// `[numLabels]` activated probabilities (lazy until evaluated).
+        let probabilities: MLXArray
+    }
+
+    /// Build the classifier graph for one task. Matches Python:
+    /// GLiNER2._extract_classification_result() up to the activation.
+    func prepareClassification(
         schemaName: String,
         schema: [String: Any],
         embs: MLXArray,
         schemaTokens: [String],
-        includeConfidence: Bool
-    ) {
+        temperature: Float = 1.0
+    ) -> PendingClassification? {
         // Find the classification config for this schema
-        guard let classifications = schema["classifications"] as? [[String: Any]] else { return }
+        guard let classifications = schema["classifications"] as? [[String: Any]] else { return nil }
 
-        let clsConfig = classifications.first { config in
-            guard let task = config["task"] as? String else { return false }
-            return schemaTokens[2].hasPrefix(task)
-        }
+        let clsConfig = Self.resolveClassificationConfig(
+            prompt: schemaTokens[2], classifications: classifications)
 
         guard let config = clsConfig,
-              let labels = config["labels"] as? [String] else { return }
+              let labels = config["labels"] as? [String] else { return nil }
 
         // The result is keyed by `schemaName`, which the caller derives exactly as Python
         // does — `schemaTokens[2].split(" [DESCRIPTION] ")[0]` (engine.py:535). With a
@@ -977,9 +1047,10 @@ public class GLiNER2 {
         // Run classifier MLP: [numLabels, hidden] -> [numLabels, 1] -> [numLabels]
         var logits = model.classifier(clsEmbeds)  // [numLabels, 1]
         logits = logits.squeezed(axis: -1)  // [numLabels]
+        if temperature != 1.0 { logits = logits / temperature }  // GLiNER2.5 classification_temperature
 
         // Apply activation
-        var probs: MLXArray
+        let probs: MLXArray
         if activation == "sigmoid" {
             probs = MLX.sigmoid(logits)
         } else if activation == "softmax" {
@@ -988,14 +1059,26 @@ public class GLiNER2 {
             // "auto": sigmoid for multi-label, softmax for single-label
             probs = isMultiLabel ? MLX.sigmoid(logits) : MLX.softmax(logits, axis: -1)
         }
+        return PendingClassification(
+            resultKey: resultKey, labels: labels, isMultiLabel: isMultiLabel,
+            threshold: classThreshold, probabilities: probs.asType(.float32))
+    }
+
+    /// Read one task's probabilities and write its result.
+    func finishClassification(
+        _ pending: PendingClassification, results: inout [String: Any], includeConfidence: Bool
+    ) {
+        let labels = pending.labels
+        let resultKey = pending.resultKey
+        let classThreshold = pending.threshold
 
         // Single bulk copy to the CPU, then read every label in pure Swift
         // (replaces per-label `.item()` syncs and the redundant argmax evals).
-        let probsArr = probs.asArray(Float32.self)
+        let probsArr = pending.probabilities.asArray(Float32.self)
 
         // Extract results
         let numLabels = labels.count
-        guard probsArr.count >= numLabels else { return }
+        guard !probsArr.isEmpty, probsArr.count >= numLabels else { return }
 
         // argmax over the full vector, first-max on ties (matches MLX.argMax)
         func argmaxFull() -> Int {
@@ -1005,7 +1088,7 @@ public class GLiNER2 {
             return bi
         }
 
-        if isMultiLabel {
+        if pending.isMultiLabel {
             // Multi-label: return all labels above threshold
             var chosen: [(String, Float)] = []
             for j in 0..<numLabels {
@@ -1041,6 +1124,24 @@ public class GLiNER2 {
                 results[resultKey] = labels[bestIdx]
             }
         }
+    }
+
+    /// Extract classification result using the classifier MLP.
+    ///
+    /// Matches Python: GLiNER2._extract_classification_result()
+    func extractClassificationResult(
+        results: inout [String: Any],
+        schemaName: String,
+        schema: [String: Any],
+        embs: MLXArray,
+        schemaTokens: [String],
+        includeConfidence: Bool,
+        temperature: Float = 1.0
+    ) {
+        guard let pending = prepareClassification(
+            schemaName: schemaName, schema: schema, embs: embs,
+            schemaTokens: schemaTokens, temperature: temperature) else { return }
+        finishClassification(pending, results: &results, includeConfidence: includeConfidence)
     }
 
     // MARK: - Span-Based Extraction
@@ -1109,7 +1210,8 @@ public class GLiNER2 {
         let fieldEmbs = embs[1...]  // [numFields, hidden]
 
         // Get count-aware structure projections
-        let structProj = model.countEmbed(fieldEmbs, goldCountVal: predCount)  // [count, fields, hidden]
+        guard let spanModel else { return }
+        let structProj = spanModel.countEmbed(fieldEmbs, goldCountVal: predCount)  // [count, fields, hidden]
 
         // Compute span scores
         let L = spanInfo.spansIdx.dim(1) / config.maxWidth
@@ -1558,6 +1660,18 @@ public class Schema {
         return self
     }
 
+    /// Add entity extraction with descriptions, in a caller-defined order.
+    ///
+    /// Python keeps the declaration order of `Schema.entities({...})`, and the prompt (and
+    /// so the scores) depends on it; a Swift dictionary cannot carry that order, which the
+    /// `[String: String]` overload sorts away. Use this when the order matters.
+    @discardableResult
+    public func entities(_ entityTypes: [String], descriptions: [String: String]) -> Schema {
+        entities(entityTypes)
+        internalSchemaDict["entity_descriptions"] = descriptions.filter { entityTypes.contains($0.key) }
+        return self
+    }
+
     /// Add classification task.
     ///
     /// - Parameters:
@@ -1612,6 +1726,22 @@ public class Schema {
         StructureBuilder(schema: self, name: name)
     }
 
+    /// Start a structure with GLiNER2.5 instance-formation ("record") decoding.
+    ///
+    /// - Parameters:
+    ///   - mode: `"natural"` (one record per anchor mention; `anchor` defaults to the first
+    ///     field), `"latent"` or `"anchorless"`. Only GLiNER2.5 checkpoints honour it; a
+    ///     v1 model decodes the structure the legacy way.
+    ///   - occurrencePolicy: Python `occurrence_policy` (`"all"`, `"first"`,
+    ///     `"error_on_ambiguous"`, `"latent_all"`); informational at inference.
+    public func structure(
+        _ name: String, mode: String?, anchor: String? = nil, occurrencePolicy: String? = nil
+    ) -> StructureBuilder {
+        StructureBuilder(schema: self, name: name, mode: mode, anchor: anchor,
+                         occurrencePolicy: occurrencePolicy)
+    }
+
+
     /// Build the schema dictionary
     public func build() -> [String: Any] {
         internalSchemaDict
@@ -1663,10 +1793,19 @@ public class StructureBuilder {
     private var fields: [String: Any] = [:]
     private var fieldOrder: [String] = []  // Track insertion order
     private var descriptions: [String: String] = [:]
+    // Instance-formation (record) metadata; absent == legacy structure decoding.
+    private let mode: String?
+    private let anchor: String?
+    private let occurrencePolicy: String?
+    private var fieldRecords: [String: RecordFieldConfig] = [:]
 
-    init(schema: Schema, name: String) {
+    init(schema: Schema, name: String, mode: String? = nil, anchor: String? = nil,
+         occurrencePolicy: String? = nil) {
         self.schema = schema
         self.name = name
+        self.mode = mode
+        self.anchor = anchor
+        self.occurrencePolicy = occurrencePolicy
     }
 
     /// Add a field to the structure
@@ -1678,6 +1817,9 @@ public class StructureBuilder {
     ///   - description: Optional description for the field (used in schema tokens)
     ///   - threshold: Optional confidence threshold for this field
     ///   - validators: Optional regex validators; spans failing any of them are dropped
+    ///   - cardinality: GLiNER2.5 record mode only — `"optional_one"`, `"required_one"`,
+    ///     `"zero_or_more"` or `"one_or_more"`; ignored unless the structure declares a mode
+    ///   - exclusive: GLiNER2.5 record mode only — a mention bound here cannot bind elsewhere
     @discardableResult
     public func field(
         _ fieldName: String,
@@ -1685,12 +1827,17 @@ public class StructureBuilder {
         choices: [String]? = nil,
         description: String? = nil,
         threshold: Float? = nil,
-        validators: [RegexValidator]? = nil
+        validators: [RegexValidator]? = nil,
+        cardinality: String? = nil,
+        exclusive: Bool = false
     ) -> StructureBuilder {
         if let choices = choices {
             fields[fieldName] = ["value": "", "choices": choices]
         } else {
             fields[fieldName] = ""
+        }
+        if cardinality != nil || exclusive {
+            fieldRecords[fieldName] = RecordFieldConfig(cardinality: cardinality, exclusive: exclusive)
         }
 
         // Record the per-field configuration so decoding can honour it. Matches Python's
@@ -1748,6 +1895,42 @@ public class StructureBuilder {
             schema.internalSchemaDict["json_descriptions"] = jsonDescriptions
         }
 
+        // Record metadata (Python `_store_record_metadata`): natural mode defaults its
+        // anchor to the first declared field.
+        //
+        // A second `structure(name, mode:)` for the same parent merges into the first, like
+        // its fields above: earlier fields keep their cardinality / exclusivity, and an
+        // explicit anchor or occurrence policy survives a later call that does not set one.
+        // (gliner2 2.0 replaces the whole entry here while still merging the fields, which
+        // silently drops the first call's constraints.)
+        if let mode {
+            let previous = schema.metadata.recordMetadata[name]
+            var entry = RecordMetadata(
+                mode: mode, anchor: nil,
+                occurrencePolicy: occurrencePolicy ?? previous?.occurrencePolicy)
+            if mode == "natural" {
+                entry.anchor = anchor ?? previous?.anchor ?? order.first
+            }
+            entry.fields = (previous?.fields ?? [:]).merging(fieldRecords) { _, new in new }
+            schema.metadata.recordMetadata[name] = entry
+            let fieldRecords = entry.fields
+            let occurrencePolicy = entry.occurrencePolicy
+            var recordDict: [String: Any] = ["mode": mode]
+            if let anchor = entry.anchor { recordDict["anchor"] = anchor }
+            if let occurrencePolicy { recordDict["occurrence_policy"] = occurrencePolicy }
+            if !fieldRecords.isEmpty {
+                recordDict["fields"] = fieldRecords.mapValues { cfg -> [String: Any] in
+                    var d: [String: Any] = [:]
+                    if let c = cfg.cardinality { d["cardinality"] = c }
+                    if cfg.exclusive { d["exclusive"] = true }
+                    return d
+                }
+            }
+            var recordMetadata = schema.internalSchemaDict["record_metadata"] as? [String: Any] ?? [:]
+            recordMetadata[name] = recordDict
+            schema.internalSchemaDict["record_metadata"] = recordMetadata
+        }
+
         return schema
     }
 
@@ -1768,6 +1951,7 @@ public class StructureBuilder {
 
 /// Metadata for schema configurations
 public struct SchemaMetadata {
+    var recordMetadata: [String: RecordMetadata] = [:]
     var fieldMetadata: [String: FieldMetadata] = [:]
     var entityMetadata: [String: EntityMetadata] = [:]
     var relationMetadata: [String: RelationMetadata] = [:]

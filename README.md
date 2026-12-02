@@ -27,7 +27,9 @@ Swift/MLX implementation of [GLiNER2](https://github.com/fastino-ai/gliner2) - a
 
 ## Features
 
-- Named Entity Recognition (NER)
+- GLiNER2 (span) and GLiNER2.5 (boundary) checkpoints behind one API, with the
+  architecture picked from the checkpoint's `config.json`
+- Named Entity Recognition (NER) — with GLiNER2.5, entities of any length
 - Text Classification (with optional prompts, label descriptions, and few-shot examples)
 - Structured Data Extraction (JSON schemas, including the `name::dtype::[a|b]::desc` field-spec form)
 - Relation Extraction
@@ -86,9 +88,20 @@ if let entities = result["entities"] as? [String: [Any]] {
 
 ## Available Models
 
-| Model | Parameters | HuggingFace ID |
-|-------|------------|----------------|
-| Base | 205M | `fastino/gliner2-base-v1` |
+| Model | Architecture | Parameters | HuggingFace ID |
+|-------|--------------|------------|----------------|
+| GLiNER2 base | span | 205M | `fastino/gliner2-base-v1` |
+| GLiNER2.5 small | boundary | 74M | `fastino/gliner2.5-small-v1` |
+| GLiNER2.5 base | boundary | 194M | `fastino/gliner2.5-base-v1` |
+| GLiNER2.5 multilingual | boundary | 287M | `fastino/gliner2.5-multi-v1` |
+
+Every row loads straight from its HuggingFace repository (or from a directory produced by
+`scripts/convert_weights.py`, which also writes fp16 and int8 variants). GLiNER2.5 models
+decode entities, classifications, JSON structures (legacy single-instance and record mode —
+`Schema.structure(name, mode: "natural" | "latent" | "anchorless")`, which `extractJson`
+uses by default on a 2.5 checkpoint), choice fields and relations with prediction parity
+against `gliner2` 2.0.0 (`BoundaryPredictionParityTests`, 70 / 69 / 70 cases for small /
+base / multi).
 
 ## API Reference
 
@@ -173,19 +186,49 @@ This produces numerically identical results to Python's `model.load_adapter()` +
 
 GLiNER2Swift is a direct port of the Python GLiNER2 implementation, achieving numerical parity with the reference implementation:
 
-- **Encoder**: DeBERTa v3 with disentangled attention
-- **Span Marker**: MLP-based span representation
-- **Count LSTM**: For predicting entity counts
-- **Downscaled Transformer**: For schema embedding
+- **Encoder**: DeBERTa v3 with disentangled attention (shared by both architectures)
+- GLiNER2 (span):
+  - **Span Marker**: MLP-based span representation
+  - **Count LSTM**: For predicting entity counts
+  - **Downscaled Transformer**: For schema embedding
+- GLiNER2.5 (boundary, `Sources/GLiNER2Swift/Model/Boundary/`):
+  - **Boundary encoder**: one state per word boundary, windowed self-attention + SwiGLU
+  - **Query head**: start / end / inside marginals per query
+  - **Shared candidate pool**: 192 document-level spans, selected with exact
+    integer sort keys so the pool matches PyTorch's stable sorts
+  - **Pool scorer**: FiLM-conditioned reranker with span content and inside evidence,
+    plus a per-query abstention logit
+  - **Relation scorer**: typed, capped head × tail pairs over the entity candidates
+  - **Record head**: natural / latent / anchorless instance formation with null-aware
+    field assignment (Hungarian assignment for exclusive scalar fields)
+
 
 ## Performance
 
-On Apple Silicon (M3 Pro, fp16):
-- Model loading: ~0.4 seconds
-- Inference: ~20ms for a single sentence, scaling with length
+On Apple Silicon (M3 Pro), **Release build**, fp16, p50 over 100 runs
+(`PerfBenchmarkTests`; details and history in `benchmarks/BASELINE.md`):
 
-Opt-in int8 encoder quantization roughly halves steady-state memory (~415 MB → ~253 MB)
-for a small accuracy trade-off; pass `quantization: .int8` to `fromPretrained`.
+| model | single sentence | ~450-word document | 32-text batch | active memory |
+|---|---|---|---|---|
+| gliner2-base-v1 | 12.7 ms | 32.7 ms | 116 ms | 417 MB |
+| gliner2.5-small-v1 | 5.2 ms | 10.8 ms | 21 ms | 149 MB |
+| gliner2.5-small-v1, int8 encoder | 4.0 ms | 10.1 ms | 19 ms | 87 MB |
+| gliner2.5-base-v1 | 10.5 ms | 24.0 ms | 45 ms | 377 MB |
+| gliner2.5-base-v1, int8 encoder | 7.3 ms | 22.8 ms | 43 ms | 215 MB |
+| gliner2.5-multi-v1 | 10.8 ms | 33.0 ms | 57 ms | 557 MB |
+
+Loading a model and running the first extraction takes about 0.1–0.2 s.
+
+Measure in Release: a Debug build of this package (and of mlx-swift) roughly doubles the
+per-call latency, because building the lazy graph is Swift code. `compileEncoder` is not a
+speed-up in Release builds — leave it off unless you have measured otherwise.
+
+Opt-in int8 encoder quantization cuts steady-state memory by about 40 % for a small
+accuracy trade-off; pass `quantization: .int8` to `fromPretrained`, or load a directory
+converted with `scripts/convert_weights.py --quantize int8`.
+
+GLiNER2.5 is faster than GLiNER2 at every size, and by 2.5× on batches, because the boundary
+head replaces the span grid and its per-schema readbacks.
 
 ## Work in Progress
 
@@ -193,7 +236,11 @@ This is an active port of the [Python GLiNER2](https://github.com/fastino-ai/gli
 
 - **Training loop** - Fine-tuning and training from scratch are not yet supported
 - **PyTorch `.bin` checkpoints** - Only safetensors weights are loadable (MLX cannot read pickle)
-- **Additional GLiNER models** - Currently only `deberta-v3-base` is supported; other model variants are not yet available
+- **GLiNER2.5 extras** - entity attributes (`AttributeGroup`), the constrained `Classifier`
+  and the `JointIE` facade are not ported (pure post-processing over the same heads)
+- **GLiNER2 v1 variants** - `gliner2-large-v1` and `gliner2-multi-v1` need the `count_lstm`
+  counting layer, which is not wired on the span path yet (the encoder shape is read from
+  `encoder_config/config.json` already)
 
 Contributions and PRs are welcome!
 

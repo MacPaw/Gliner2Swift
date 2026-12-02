@@ -76,7 +76,12 @@ public struct WhitespaceTokenSplitter: Sendable {
     ///   - lower: Whether to lowercase the text (default: true)
     /// - Returns: Array of tokens with their spans
     public func tokenize(_ text: String, lower: Bool = true) -> [Token] {
-        let processedText = lower ? text.lowercased() : text
+        // Match against the ORIGINAL text (the pattern is case-insensitive) and lower-case
+        // only the token values, as the reference splitter does. Lower-casing the text
+        // first corrupts offsets wherever case mapping changes length: "İ" (U+0130)
+        // becomes "i" + U+0307, which shifted every later offset by one per "İ" and split
+        // the word at the combining dot.
+        let processedText = text
 
         let range = NSRange(processedText.startIndex..., in: processedText)
         let matches = Self.pattern.matches(in: processedText, options: [], range: range)
@@ -104,9 +109,40 @@ public struct WhitespaceTokenSplitter: Sendable {
             cursorIndex = swiftRange.upperBound
             cursorOffset = end
 
-            tokens.append(Token(text: String(processedText[swiftRange]), start: start, end: end))
+            let value = String(processedText[swiftRange])
+            tokens.append(Token(text: lower ? Self.lowercased(value) : value, start: start, end: end))
         }
         return tokens
+    }
+
+    /// Python's `str.lower()` for one token.
+    ///
+    /// `String.lowercased()` is the same full case mapping except for Greek capital sigma,
+    /// which Python maps contextually: `ς` at the end of a word (preceded by a cased
+    /// letter and not followed by one, skipping case-ignorable characters), `σ`
+    /// elsewhere. Swift always produces `σ`, so "ΟΔΟΣ" came out as "οδοσ", not "οδος".
+    static func lowercased(_ token: String) -> String {
+        let capitalSigma: Unicode.Scalar = "\u{03A3}"
+        guard token.unicodeScalars.contains(capitalSigma) else { return token.lowercased() }
+
+        let scalars = Array(token.unicodeScalars)
+        var result = String.UnicodeScalarView()
+        for (index, scalar) in scalars.enumerated() {
+            guard scalar == capitalSigma else {
+                result.append(contentsOf: scalar.properties.lowercaseMapping.unicodeScalars)
+                continue
+            }
+            var before = index - 1
+            while before >= 0, scalars[before].properties.isCaseIgnorable { before -= 1 }
+            var isFinal = before >= 0 && scalars[before].properties.isCased
+            if isFinal {
+                var after = index + 1
+                while after < scalars.count, scalars[after].properties.isCaseIgnorable { after += 1 }
+                isFinal = after == scalars.count || !scalars[after].properties.isCased
+            }
+            result.append(isFinal ? "\u{03C2}" : "\u{03C3}")
+        }
+        return String(result)
     }
 
     /// Tokenize and return only token strings

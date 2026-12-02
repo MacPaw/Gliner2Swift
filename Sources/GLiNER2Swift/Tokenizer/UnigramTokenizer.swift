@@ -33,7 +33,34 @@ public final class UnigramTokenizer: @unchecked Sendable {
     // MARK: - Properties
 
     /// Vocabulary: token -> (id, score)
-    private let vocab: [String: (id: Int, score: Float)]
+    private let vocab: [Piece: (id: Int, score: Float)]
+
+    /// A vocabulary key compared code point by code point.
+    ///
+    /// Swift's `String` equality and hashing are *canonical equivalence*, which is not
+    /// what a SentencePiece vocabulary means: mdeberta's has 36 pairs of pieces that are
+    /// canonically equivalent but distinct (Arabic shadda + vowel in either order, Burmese
+    /// and Kannada sequences), and 36 more non-NFC pieces whose NFC form is not a piece.
+    /// Keyed by `String`, each pair collapsed to one id and the NFC-normalized text
+    /// matched pieces the reference tokenizer can never produce.
+    private struct Piece: Hashable {
+        let text: String
+
+        init(_ text: String) {
+            var native = text
+            native.makeContiguousUTF8()   // JSON hands out bridged strings
+            self.text = native
+        }
+
+        static func == (lhs: Piece, rhs: Piece) -> Bool {
+            lhs.text.utf8.elementsEqual(rhs.text.utf8)
+        }
+
+        func hash(into hasher: inout Hasher) {
+            var copy = text
+            copy.withUTF8 { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
+        }
+    }
 
     /// Reverse vocabulary: id -> token
     private let idToToken: [Int: String]
@@ -65,7 +92,7 @@ public final class UnigramTokenizer: @unchecked Sendable {
     /// that any real segmentation outranks an unknown one.
     private static let unknownPenalty: Float = -10.0
 
-    /// Upper bound on the length of any vocabulary token, in Characters.
+    /// Length of the longest vocabulary token, in Unicode scalars (code points).
     ///
     /// Viterbi's inner loop tries every substring up to this length; the bound was
     /// hardcoded at 50 while the real maximum is far smaller, so every position paid for
@@ -134,44 +161,52 @@ public final class UnigramTokenizer: @unchecked Sendable {
     ///
     /// - Parameter tokenizerJsonData: Raw JSON data
     public init(tokenizerJsonData: Data) throws {
-        guard let json = try JSONSerialization.jsonObject(with: tokenizerJsonData) as? [String: Any] else {
-            throw TokenizerError.invalidFormat("Failed to parse tokenizer.json")
+        // The vocabulary is 99.9 % of the file. It is read straight from the bytes
+        // (`VocabularyScanner`) and only the remainder goes through `JSONSerialization`;
+        // parsing the whole file into Foundation objects and walking 128k–250k two-element
+        // arrays out of it was most of the tokenizer's load time — itself most of the
+        // model's. Anything the scanner does not recognise falls back to the full parse.
+        func parse(_ data: Data) throws -> (json: [String: Any], model: [String: Any]) {
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw TokenizerError.invalidFormat("Failed to parse tokenizer.json")
+            }
+            guard let model = json["model"] as? [String: Any] else {
+                throw TokenizerError.invalidFormat("Missing model.vocab in tokenizer.json")
+            }
+            return (json, model)
         }
 
-        // Parse vocabulary from model.vocab
-        guard let model = json["model"] as? [String: Any],
-              let vocabArray = model["vocab"] as? [[Any]] else {
-            throw TokenizerError.invalidFormat("Missing model.vocab in tokenizer.json")
+        var json: [String: Any]
+        var model: [String: Any]
+        var entries: [(piece: String, score: Float)]? = nil
+        if let scanned = VocabularyScanner.scan(tokenizerJsonData),
+           let stripped = try? parse(Self.removing(scanned.arrayRange, from: tokenizerJsonData)),
+           // The array that was cut out must have been `model.vocab` itself: with it
+           // replaced by `[]`, that is exactly what the general parser now finds there.
+           (stripped.model["vocab"] as? NSArray)?.count == 0 {
+            (json, model) = stripped
+            entries = scanned.entries
+        } else {
+            (json, model) = try parse(tokenizerJsonData)
         }
+        let vocabulary = try entries ?? Self.vocabularyEntries(fromParsedModel: model)
 
-        var vocab: [String: (id: Int, score: Float)] = [:]
+        var vocab: [Piece: (id: Int, score: Float)] = [:]
+        vocab.reserveCapacity(vocabulary.count)
         var idToToken: [Int: String] = [:]
+        idToToken.reserveCapacity(vocabulary.count + 32)
         var longestPiece = 1
         var lowestScore = Float.greatestFiniteMagnitude
 
-        for (idx, entry) in vocabArray.enumerated() {
-            guard entry.count >= 2,
-                  let token = entry[0] as? String else {
-                continue
-            }
-
-            // Score can be Int (0) or Double
-            let score: Float
-            if let doubleScore = entry[1] as? Double {
-                score = Float(doubleScore)
-            } else if let intScore = entry[1] as? Int {
-                score = Float(intScore)
-            } else {
-                score = 0.0
-            }
-
-            vocab[token] = (id: idx, score: score)
-            idToToken[idx] = token
-            // UTF-8 count, not Character count: it is O(1) on a native Swift string,
-            // whereas `count` breaks graphemes and cost ~40 ms of cold start across 128k
-            // tokens. It can only over-estimate the Character length, so the Viterbi bound
-            // stays correct — just marginally loose for multi-byte pieces.
-            longestPiece = Swift.max(longestPiece, token.utf8.count)
+        for (idx, entry) in vocabulary.enumerated() {
+            let score = entry.score
+            let piece = Piece(entry.piece)
+            vocab[piece] = (id: idx, score: score)
+            idToToken[idx] = piece.text
+            // Scalar count, not Character count: the lattice below runs over code points,
+            // and counting scalars is a plain UTF-8 scan where `count` breaks graphemes
+            // (~40 ms of cold start across 128k tokens).
+            longestPiece = Swift.max(longestPiece, piece.text.unicodeScalars.count)
             lowestScore = Swift.min(lowestScore, score)
         }
 
@@ -208,23 +243,23 @@ public final class UnigramTokenizer: @unchecked Sendable {
         self.specialTokenToId = tokenToId
 
         // Set special token IDs (with fallbacks)
-        self.padTokenId = tokenToId["[PAD]"] ?? vocab["[PAD]"]?.id ?? 0
-        self.clsTokenId = tokenToId["[CLS]"] ?? vocab["[CLS]"]?.id ?? 1
-        self.sepTokenId = tokenToId["[SEP]"] ?? vocab["[SEP]"]?.id ?? 2
-        self.unkTokenId = tokenToId["[UNK]"] ?? vocab["[UNK]"]?.id ?? 3
-        self.maskTokenId = tokenToId["[MASK]"] ?? vocab["[MASK]"]?.id ?? 128000
+        self.padTokenId = tokenToId["[PAD]"] ?? vocab[Piece("[PAD]")]?.id ?? 0
+        self.clsTokenId = tokenToId["[CLS]"] ?? vocab[Piece("[CLS]")]?.id ?? 1
+        self.sepTokenId = tokenToId["[SEP]"] ?? vocab[Piece("[SEP]")]?.id ?? 2
+        self.unkTokenId = tokenToId["[UNK]"] ?? vocab[Piece("[UNK]")]?.id ?? 3
+        self.maskTokenId = tokenToId["[MASK]"] ?? vocab[Piece("[MASK]")]?.id ?? 128000
 
         // GLiNER2 special tokens
-        self.sepStructId = tokenToId["[SEP_STRUCT]"] ?? vocab["[SEP_STRUCT]"]?.id ?? 128001
-        self.sepTextId = tokenToId["[SEP_TEXT]"] ?? vocab["[SEP_TEXT]"]?.id ?? 128002
-        self.pTokenId = tokenToId["[P]"] ?? vocab["[P]"]?.id ?? 128003
-        self.cTokenId = tokenToId["[C]"] ?? vocab["[C]"]?.id ?? 128004
-        self.eTokenId = tokenToId["[E]"] ?? vocab["[E]"]?.id ?? 128005
-        self.rTokenId = tokenToId["[R]"] ?? vocab["[R]"]?.id ?? 128006
-        self.lTokenId = tokenToId["[L]"] ?? vocab["[L]"]?.id ?? 128007
-        self.exampleTokenId = tokenToId["[EXAMPLE]"] ?? vocab["[EXAMPLE]"]?.id ?? 128008
-        self.outputTokenId = tokenToId["[OUTPUT]"] ?? vocab["[OUTPUT]"]?.id ?? 128009
-        self.descriptionTokenId = tokenToId["[DESCRIPTION]"] ?? vocab["[DESCRIPTION]"]?.id ?? 128010
+        self.sepStructId = tokenToId["[SEP_STRUCT]"] ?? vocab[Piece("[SEP_STRUCT]")]?.id ?? 128001
+        self.sepTextId = tokenToId["[SEP_TEXT]"] ?? vocab[Piece("[SEP_TEXT]")]?.id ?? 128002
+        self.pTokenId = tokenToId["[P]"] ?? vocab[Piece("[P]")]?.id ?? 128003
+        self.cTokenId = tokenToId["[C]"] ?? vocab[Piece("[C]")]?.id ?? 128004
+        self.eTokenId = tokenToId["[E]"] ?? vocab[Piece("[E]")]?.id ?? 128005
+        self.rTokenId = tokenToId["[R]"] ?? vocab[Piece("[R]")]?.id ?? 128006
+        self.lTokenId = tokenToId["[L]"] ?? vocab[Piece("[L]")]?.id ?? 128007
+        self.exampleTokenId = tokenToId["[EXAMPLE]"] ?? vocab[Piece("[EXAMPLE]")]?.id ?? 128008
+        self.outputTokenId = tokenToId["[OUTPUT]"] ?? vocab[Piece("[OUTPUT]")]?.id ?? 128009
+        self.descriptionTokenId = tokenToId["[DESCRIPTION]"] ?? vocab[Piece("[DESCRIPTION]")]?.id ?? 128010
     }
 
     /// Apply the normalizer chain that Python's tokenizer actually runs.
@@ -254,6 +289,36 @@ public final class UnigramTokenizer: @unchecked Sendable {
         // Strip(strip_left: false, strip_right: true)
         while let last = result.last, last.isWhitespace { result.removeLast() }
         return result
+    }
+
+    // MARK: - Vocabulary loading
+
+    /// The vocabulary out of a fully parsed `model` object (the fallback path).
+    static func vocabularyEntries(fromParsedModel model: [String: Any]) throws -> [(piece: String, score: Float)] {
+        guard let vocabArray = model["vocab"] as? NSArray else {
+            throw TokenizerError.invalidFormat("Missing model.vocab in tokenizer.json")
+        }
+        var entries: [(piece: String, score: Float)] = []
+        entries.reserveCapacity(vocabArray.count)
+        for index in 0..<vocabArray.count {
+            // An entry's position is its token id, so a malformed entry cannot simply be
+            // skipped — every id after it would shift. Score can be Int (0) or Double.
+            guard let entry = vocabArray[index] as? NSArray, entry.count >= 2,
+                  let token = entry[0] as? String else {
+                throw TokenizerError.invalidFormat("model.vocab[\(index)] is not a [piece, score] pair")
+            }
+            entries.append((token, (entry[1] as? NSNumber)?.floatValue ?? 0.0))
+        }
+        return entries
+    }
+
+    /// `data` with the bytes in `range` (the vocabulary array) replaced by `[]`.
+    private static func removing(_ range: Range<Int>, from data: Data) -> Data {
+        var out = Data(capacity: data.count - range.count + 2)
+        out.append(data.subdata(in: data.startIndex ..< data.startIndex + range.lowerBound))
+        out.append(contentsOf: [UInt8(ascii: "["), UInt8(ascii: "]")])
+        out.append(data.subdata(in: data.startIndex + range.upperBound ..< data.endIndex))
+        return out
     }
 
     // MARK: - Tokenization
@@ -350,7 +415,7 @@ public final class UnigramTokenizer: @unchecked Sendable {
                 return specialId
             }
             // Then check regular vocab
-            return vocab[token]?.id ?? unkTokenId
+            return vocab[Piece(token)]?.id ?? unkTokenId
         }
     }
 
@@ -369,7 +434,7 @@ public final class UnigramTokenizer: @unchecked Sendable {
     /// - Parameter token: Token string
     /// - Returns: Token ID or nil if not found
     public func tokenToId(_ token: String) -> Int? {
-        vocab[token]?.id
+        vocab[Piece(token)]?.id
     }
 
     /// Convert ID to token
@@ -452,14 +517,21 @@ public final class UnigramTokenizer: @unchecked Sendable {
     ///
     /// Finds the optimal tokenization that maximizes total log-probability.
     /// Time complexity: O(L²) where L = word length
+    ///
+    /// The lattice runs over Unicode scalars, as SentencePiece and the reference
+    /// tokenizer do. It used to run over `Character`s (grapheme clusters): a combining
+    /// mark, virama, ZWJ or variation selector fuses with its base into one `Character`,
+    /// so pieces that start or end inside a cluster were unreachable and the cluster fell
+    /// to `[UNK]` — most words of Thai, Hindi, Bengali, Tamil, Telugu, vowelled Arabic and
+    /// pointed Hebrew, and emoji with U+FE0F, tokenized differently from Python.
     private func viterbiTokenize(_ word: String) -> [String] {
-        let chars = Array(word)
+        let chars = Array(word.unicodeScalars)
         let n = chars.count
 
         guard n > 0 else { return [] }
 
         // Check if entire word is in vocabulary
-        if let _ = vocab[word] {
+        if let _ = vocab[Piece(word)] {
             return [word]
         }
 
@@ -476,9 +548,9 @@ public final class UnigramTokenizer: @unchecked Sendable {
 
             // Try all possible tokens starting at position i
             for j in (i + 1)...(min(i + maxPieceLength, n)) {
-                let substring = String(chars[i..<j])
+                let substring = String(String.UnicodeScalarView(chars[i..<j]))
 
-                if let (_, score) = vocab[substring] {
+                if let (_, score) = vocab[Piece(substring)] {
                     let newScore = dp[i] + score
                     if newScore > dp[j] {
                         dp[j] = newScore
@@ -504,7 +576,7 @@ public final class UnigramTokenizer: @unchecked Sendable {
         while pos > 0 {
             guard let (prevPos, token) = parent[pos] else {
                 // Unreachable: the [UNK] edge above connects every position to the next.
-                return chars.map(String.init)
+                return chars.map { String($0) }
             }
             tokens.append(token)
             pos = prevPos

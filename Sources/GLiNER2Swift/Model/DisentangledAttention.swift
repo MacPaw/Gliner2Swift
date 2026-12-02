@@ -118,6 +118,128 @@ public func makeLogBucketPosition(
     return bucketPos
 }
 
+// MARK: - Shared relative-position gather indices
+
+/// The two flat gather indices that turn "scores against every position bucket" into the
+/// content→position and position→content attention biases for one sequence length.
+///
+/// For scores `full[b, h, s, p]` reshaped to `[b, h, S·P]`:
+///
+///     c2p[b, h, i, j] = full_c2p[b, h, i, clamp(rel[i, j] + span)]   →  flat i·P + …
+///     p2c[b, h, i, j] = full_p2c[b, h, j, clamp(span − rel[j, i])]   →  flat j·P + …
+///
+/// so each bias is a single `take` along the flattened axis with a `[S·S]` index that is
+/// the same for every batch row, head and layer. The transpose DeBERTa applies to the
+/// position→content term is folded into its index.
+///
+/// Only the buckets a sequence of this length can reach are scored at all. Relative
+/// positions run over `−(S−1) … S−1`, so a short sequence touches a narrow band of the
+/// bucket table around its centre (2·S − 1 of 512 buckets while S ≤ 128); `bucketStart` /
+/// `bucketCount` name that band, `P` above is `bucketCount`, and the indices are relative
+/// to it. Scoring against the whole table computed, for a 40-token sequence, thirteen
+/// times as many position scores as were ever read.
+struct RelativePositionGather {
+    /// `[S·S]` int32.
+    let c2p: MLXArray
+    /// `[S·S]` int32.
+    let p2c: MLXArray
+    /// First bucket any position of this length maps to.
+    let bucketStart: Int
+    /// Number of consecutive buckets in use.
+    let bucketCount: Int
+}
+
+/// Process-wide memo of the relative-position gather indices.
+///
+/// They depend only on the sequence length and fixed config values, so every layer of
+/// every encoder wants the same arrays. The bucket matrix used to be memoized per layer
+/// with a single slot: a call whose padded length differed from the previous call's missed
+/// in all twelve layers, and each miss was a blocking `MLX.eval` in the middle of graph
+/// construction — about +9 ms per call (+43 %) on traffic of varying length, which a
+/// benchmark that repeats one text never shows. On top of that every layer rebuilt the
+/// offset, clamp and `[B, heads, S, S]` broadcast of the index for both bias terms on
+/// every call. Here a new length costs one evaluation, lengths seen recently cost none,
+/// and a layer does one `take` per term.
+///
+/// Entries are evaluated before they are stored, so a compiled forward that reads one
+/// captures a real constant (see `DisentangledSelfAttention.primeCaches`).
+final class RelativePositionStore: @unchecked Sendable {
+    static let shared = RelativePositionStore()
+
+    private struct Key: Hashable {
+        let seqLen: Int
+        let positionBuckets: Int
+        let maxPosition: Int
+        let numBuckets: Int
+        /// int32 elements held for this key (two `[S·S]` indices).
+        var elements: Int { 2 * seqLen * seqLen }
+    }
+
+    /// Total int32 elements kept (16M = 64 MB). This holds every length of ordinary
+    /// traffic and at most one entry of a very long document.
+    private let elementBudget = 16_000_000
+    private var entries: [Key: RelativePositionGather] = [:]
+    /// Least recently used first.
+    private var recency: [Key] = []
+    private var heldElements = 0
+    private let lock = NSLock()
+
+    func gather(seqLen: Int, positionBuckets: Int, maxPosition: Int, numBuckets: Int) -> RelativePositionGather {
+        let key = Key(seqLen: seqLen, positionBuckets: positionBuckets,
+                      maxPosition: maxPosition, numBuckets: numBuckets)
+        lock.lock()
+        defer { lock.unlock() }
+        if let cached = entries[key] {
+            if recency.last != key, let index = recency.firstIndex(of: key) {
+                recency.remove(at: index)
+                recency.append(key)
+            }
+            return cached
+        }
+
+        let relPos = makeLogBucketPosition(
+            seqLen: seqLen, positionBuckets: positionBuckets, maxPosition: maxPosition)   // [S, S]
+        // att_span = pos_ebd_size = position_buckets (NOT position_buckets / 2).
+        let span = Int32(positionBuckets)
+        let top = Int32(numBuckets - 1)
+        // Python: c2p_pos = clamp(relative_pos + att_span, 0, att_span * 2 - 1)
+        let c2pBuckets = MLX.clip(relPos + span, min: Int32(0), max: top)
+        // Python: p2c_pos = clamp(-r_pos + att_span, 0, att_span * 2 - 1)
+        let p2cBuckets = MLX.clip(span - relPos, min: Int32(0), max: top)
+
+        // The band of buckets this length reaches (the two terms mirror each other, so
+        // one band covers both).
+        let lowest = MLX.minimum(c2pBuckets.min(), p2cBuckets.min())
+        let highest = MLX.maximum(c2pBuckets.max(), p2cBuckets.max())
+        MLX.eval(lowest, highest)
+        let bucketStart = Int(lowest.item(Int32.self))
+        let bucketCount = Int(highest.item(Int32.self)) - bucketStart + 1
+
+        let rowBase = (MLXArray(Int32(0) ..< Int32(seqLen)) * Int32(bucketCount) - Int32(bucketStart))
+            .reshaped([seqLen, 1])
+        let c2p = (rowBase + c2pBuckets).reshaped([seqLen * seqLen])
+        // The p2c scores are gathered and then permuted (0, 1, 3, 2): entry [i, j] reads
+        // row j at p2c_pos[j, i].
+        let p2c = MLX.contiguous((rowBase + p2cBuckets).transposed(1, 0))
+            .reshaped([seqLen * seqLen])
+        let built = RelativePositionGather(
+            c2p: c2p.asType(.int32), p2c: p2c.asType(.int32),
+            bucketStart: bucketStart, bucketCount: bucketCount)
+        MLX.eval(built.c2p, built.p2c)
+
+        entries[key] = built
+        recency.append(key)
+        heldElements += key.elements
+        // Always keep the newest entry, whatever its size.
+        while heldElements > elementBudget, recency.count > 1 {
+            let evicted = recency.removeFirst()
+            entries[evicted] = nil
+            heldElements -= evicted.elements
+        }
+        return built
+    }
+}
+
 // MARK: - Disentangled Self-Attention
 
 /// DeBERTa's Disentangled Self-Attention mechanism.
@@ -141,13 +263,10 @@ final class DisentangledAttentionCache {
     var posKey: MLXArray?
     /// `queryProj(relEmbeddings)` reshaped to [heads, buckets, headDim].
     var posQuery: MLXArray?
-    /// Log-bucket relative-position matrix, keyed by the sequence length it was built for.
-    var relPos: (seqLen: Int, value: MLXArray)?
 
     func reset() {
         posKey = nil
         posQuery = nil
-        relPos = nil
     }
 }
 
@@ -175,17 +294,11 @@ public class DisentangledSelfAttention: Module {
     /// `MLX.eval`, which is not legal inside a traced function, and a value materialized
     /// during tracing would be baked into the compiled graph as a constant.
     public func primeCaches(seqLen: Int, relEmbeddings: MLXArray) {
-        if cache.relPos?.seqLen != seqLen {
-            let relPos = makeLogBucketPosition(
-                seqLen: seqLen,
-                positionBuckets: positionBuckets,
-                maxPosition: maxPosition
-            )
-            MLX.eval(relPos)
-            cache.relPos = (seqLen, relPos)
-        }
-
         let numBuckets = relEmbeddings.dim(0)
+        _ = RelativePositionStore.shared.gather(
+            seqLen: seqLen, positionBuckets: positionBuckets, maxPosition: maxPosition,
+            numBuckets: numBuckets)
+
         if cache.posKey == nil {
             let posKey = keyProj(relEmbeddings)
                 .reshaped([numBuckets, numHeads, headDim])
@@ -304,21 +417,11 @@ public class DisentangledSelfAttention: Module {
         let key = reshapeForHeads(keyLayer, batchSize: batchSize, seqLen: seqLen)
         let value = reshapeForHeads(valueLayer, batchSize: batchSize, seqLen: seqLen)
 
-        // Position bucket indices depend only on seqLen and fixed config, so memoize by
-        // length: the matrix is otherwise rebuilt from ~15 small kernels on every layer of
-        // every call.
-        let relPos: MLXArray
-        if let cached = cache.relPos, cached.seqLen == seqLen {
-            relPos = cached.value
-        } else {
-            relPos = makeLogBucketPosition(
-                seqLen: seqLen,
-                positionBuckets: positionBuckets,
-                maxPosition: maxPosition
-            )
-            MLX.eval(relPos)
-            cache.relPos = (seqLen, relPos)
-        }
+        // The gather indices of both position terms depend only on seqLen and fixed
+        // config, so they are memoized by length and shared by every layer.
+        let gather = RelativePositionStore.shared.gather(
+            seqLen: seqLen, positionBuckets: positionBuckets, maxPosition: maxPosition,
+            numBuckets: relEmbeddings.dim(0))
 
         // DeBERTa's three components all carry the same 1/scaleFactor: Python divides the
         // key before the c2c matmul and divides the c2p and p2c scores after computing
@@ -334,7 +437,7 @@ public class DisentangledSelfAttention: Module {
             positionBias = computeC2P(
                 query: query,
                 relEmbeddings: relEmbeddings,
-                relPos: relPos,
+                gather: gather,
                 batchSize: batchSize,
                 seqLen: seqLen
             )
@@ -345,7 +448,7 @@ public class DisentangledSelfAttention: Module {
             let p2cScores = computeP2C(
                 key: key,
                 relEmbeddings: relEmbeddings,
-                relPos: relPos,
+                gather: gather,
                 batchSize: batchSize,
                 seqLen: seqLen
             )
@@ -399,7 +502,7 @@ public class DisentangledSelfAttention: Module {
     private func computeC2P(
         query: MLXArray,
         relEmbeddings: MLXArray,
-        relPos: MLXArray,
+        gather: RelativePositionGather,
         batchSize: Int,
         seqLen: Int
     ) -> MLXArray {
@@ -422,30 +525,16 @@ public class DisentangledSelfAttention: Module {
         // query: [batch, heads, seq, head_dim]
         // posKeyTransposed: [heads, num_buckets, head_dim]
         // Result: [batch, heads, seq, num_buckets]
-        let c2pFull = MLX.einsum("bhsd,hpd->bhsp", query, posKeyTransposed)
+        let band = gather.bucketStart ..< (gather.bucketStart + gather.bucketCount)
+        let c2pFull = MLX.einsum("bhsd,hpd->bhsp", query, posKeyTransposed[0..., band, 0...])
 
-        // Step 2: Add offset to relPos to handle negative indices
-        // relPos contains values like -17 to +17 for seq_len=18
-        // We need to map these to valid indices [0, att_span*2-1]
-        // att_span = pos_ebd_size = position_buckets = 256 (NOT position_buckets/2!)
-        let attSpan = Int32(positionBuckets)
-        let relPosOffset = relPos + MLXArray(attSpan)  // Now in range [0, 511]
-
-        // Clamp to valid range [0, num_buckets - 1]
-        let relPosClamped = MLX.clip(relPosOffset, min: 0, max: Int32(numBuckets - 1))
-
-        // Step 3: Gather the relevant scores using relPos indices
-        // c2pFull: [batch, heads, seq_i, num_buckets]
-        // relPosClamped: [seq_i, seq_j] -> need to gather along last dim
-        // Result: [batch, heads, seq_i, seq_j]
-
-        // Expand relPos for gathering: [1, 1, seq_i, seq_j]
-        let relPosExpanded = relPosClamped.expandedDimensions(axes: [0, 1])
-        // Broadcast to [batch, heads, seq_i, seq_j]
-        let relPosBroadcast = MLX.broadcast(relPosExpanded, to: [batchSize, numHeads, seqLen, seqLen])
-
-        // Use takeAlong to gather (MLX's equivalent of torch.gather/take_along_axis)
-        let c2pScores = takeAlong(c2pFull, relPosBroadcast.asType(.int32), axis: -1)
+        // Step 2: Select, for every (i, j), the score of the bucket of position i − j.
+        // One `take` along the flattened [seq · buckets] axis with the shared index (see
+        // `RelativePositionGather`) — no per-layer index arithmetic and no
+        // [batch, heads, seq, seq] index tensor.
+        let c2pScores = MLX.take(
+            c2pFull.reshaped([batchSize, numHeads, seqLen * gather.bucketCount]), gather.c2p, axis: 2
+        ).reshaped([batchSize, numHeads, seqLen, seqLen])
 
         return c2pScores
     }
@@ -464,7 +553,7 @@ public class DisentangledSelfAttention: Module {
     private func computeP2C(
         key: MLXArray,
         relEmbeddings: MLXArray,
-        relPos: MLXArray,
+        gather: RelativePositionGather,
         batchSize: Int,
         seqLen: Int
     ) -> MLXArray {
@@ -487,30 +576,14 @@ public class DisentangledSelfAttention: Module {
         // key: [batch, heads, seq, head_dim]
         // posQueryTransposed: [heads, num_buckets, head_dim]
         // Result: [batch, heads, seq, num_buckets]
-        let p2cFull = MLX.einsum("bhsd,hpd->bhsp", key, posQueryTransposed)
+        let band = gather.bucketStart ..< (gather.bucketStart + gather.bucketCount)
+        let p2cFull = MLX.einsum("bhsd,hpd->bhsp", key, posQueryTransposed[0..., band, 0...])
 
-        // Step 2: Use NEGATED relative position for p2c indices
-        // Python: p2c_pos = torch.clamp(-r_pos + att_span, 0, att_span * 2 - 1)
-        // att_span = pos_ebd_size = position_buckets = 256
-        let attSpan = Int32(positionBuckets)
-        let relPosOffset = MLXArray(attSpan) - relPos  // NEGATED: att_span - rel_pos
-
-        // Clamp to valid range [0, num_buckets - 1]
-        let relPosClamped = MLX.clip(relPosOffset, min: 0, max: Int32(numBuckets - 1))
-
-        // Step 3: Gather using c2p_pos indices
-        // p2cFull: [batch, heads, seq, num_buckets]
-        // relPosClamped: [seq_i, seq_j]
-
-        // Expand for gathering
-        let relPosExpanded = relPosClamped.expandedDimensions(axes: [0, 1])
-        let relPosBroadcast = MLX.broadcast(relPosExpanded, to: [batchSize, numHeads, seqLen, seqLen])
-
-        let p2cGathered = takeAlong(p2cFull, relPosBroadcast.asType(.int32), axis: -1)
-
-        // Step 4: Transpose the result (Python: permute(0, 1, 3, 2))
-        // This swaps seq_i and seq_j dimensions
-        let p2cResult = p2cGathered.transposed(0, 1, 3, 2)
+        // Step 2: Gather with the NEGATED relative position and transpose, both folded
+        // into the shared flat index (Python: gather(p2c_att, p2c_pos).permute(0, 1, 3, 2)).
+        let p2cResult = MLX.take(
+            p2cFull.reshaped([batchSize, numHeads, seqLen * gather.bucketCount]), gather.p2c, axis: 2
+        ).reshaped([batchSize, numHeads, seqLen, seqLen])
 
         return p2cResult
     }

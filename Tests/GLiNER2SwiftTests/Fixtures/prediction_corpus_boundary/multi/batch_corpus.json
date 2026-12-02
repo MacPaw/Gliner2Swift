@@ -1,0 +1,6792 @@
+{
+ "model": "fastino/gliner2.5-multi-v1",
+ "generator": "scripts/generate_batch_corpus.py",
+ "batch_size": 8,
+ "texts": [
+  "Tim Cook is the CEO of Apple.",
+  "Dr. Jane Smith met Barack Obama in Berlin on Tuesday to discuss Tesla and Google.",
+  "The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. ",
+  "Apple released a phone. Apple also released a laptop. Apple is busy.",
+  "Tim Cook works at Apple.",
+  "Tim Cook works at Apple. Satya Nadella works at Microsoft.",
+  "Contact john@email.com or call 555-1234.",
+  "Alice Johnson works at Acme Corp. Bob Smith works at Globex. Carol White works at Initech.",
+  "Tim Cook, the CEO of Apple, announced a fantastic new product in Cupertino on March 15. Contact press@apple.com for details.",
+  "Tim Cook leads Apple. Satya Nadella leads Microsoft.",
+  "田中太郎は東京のソニーで働いています。",
+  "",
+  "Ticket 4821 from Maria Lopez: the invoice export is broken, this is urgent, high priority and billable. Contact by email.",
+  "Low priority request from John: please update the logo when possible, not urgent, not billable. Reach him by phone.",
+  "นายสมชาย ใจดี ทำงานที่บริษัท ปตท. ในกรุงเทพมหานคร",
+  "राम कुमार दिल्ली में टाटा कंपनी के लिए काम करते हैं।"
+ ],
+ "groups": [
+  {
+   "name": "ner_many_labels",
+   "schema": {
+    "entities": [
+     "person",
+     "company",
+     "location",
+     "date",
+     "title",
+     "organization",
+     "product",
+     "event"
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.99920254945755,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9897037148475647,
+        "start": 23,
+        "end": 28
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [
+       {
+        "text": "CEO",
+        "confidence": 0.9944204688072205,
+        "start": 16,
+        "end": 19
+       }
+      ],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Barack Obama",
+        "confidence": 0.9981671571731567,
+        "start": 19,
+        "end": 31
+       },
+       {
+        "text": "Jane Smith",
+        "confidence": 0.9113751649856567,
+        "start": 4,
+        "end": 14
+       }
+      ],
+      "company": [
+       {
+        "text": "Google",
+        "confidence": 0.987851619720459,
+        "start": 74,
+        "end": 80
+       },
+       {
+        "text": "Tesla",
+        "confidence": 0.9871065616607666,
+        "start": 64,
+        "end": 69
+       }
+      ],
+      "location": [
+       {
+        "text": "Berlin",
+        "confidence": 0.9995206594467163,
+        "start": 35,
+        "end": 41
+       }
+      ],
+      "date": [
+       {
+        "text": "Tuesday",
+        "confidence": 0.9951537847518921,
+        "start": 45,
+        "end": 52
+       }
+      ],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9997749924659729,
+        "start": 230,
+        "end": 238
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9997305274009705,
+        "start": 386,
+        "end": 394
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9997188448905945,
+        "start": 542,
+        "end": 550
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9997001886367798,
+        "start": 854,
+        "end": 862
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996860027313232,
+        "start": 698,
+        "end": 706
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996852874755859,
+        "start": 1010,
+        "end": 1018
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996838569641113,
+        "start": 1166,
+        "end": 1174
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996813535690308,
+        "start": 1322,
+        "end": 1330
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996808767318726,
+        "start": 1634,
+        "end": 1642
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.999679446220398,
+        "start": 1478,
+        "end": 1486
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9997156262397766,
+        "start": 1227,
+        "end": 1232
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9997116923332214,
+        "start": 1383,
+        "end": 1388
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9997066855430603,
+        "start": 1071,
+        "end": 1076
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9997054934501648,
+        "start": 1695,
+        "end": 1700
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.999701201915741,
+        "start": 1539,
+        "end": 1544
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.999687910079956,
+        "start": 915,
+        "end": 920
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996778964996338,
+        "start": 291,
+        "end": 296
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996740818023682,
+        "start": 603,
+        "end": 608
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996680021286011,
+        "start": 759,
+        "end": 764
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.999666690826416,
+        "start": 447,
+        "end": 452
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.999599277973175,
+        "start": 135,
+        "end": 140
+       },
+       {
+        "text": "Microsoft",
+        "confidence": 0.998939573764801,
+        "start": 145,
+        "end": 154
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9932295083999634,
+        "start": 24,
+        "end": 29
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9928223490715027,
+        "start": 54,
+        "end": 59
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9910474419593811,
+        "start": 0,
+        "end": 5
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [
+       {
+        "text": "laptop",
+        "confidence": 0.9948219060897827,
+        "start": 46,
+        "end": 52
+       },
+       {
+        "text": "phone",
+        "confidence": 0.9931305050849915,
+        "start": 17,
+        "end": 22
+       }
+      ],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9982627034187317,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9883412718772888,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9979057312011719,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9959558844566345,
+        "start": 25,
+        "end": 38
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9884569644927979,
+        "start": 48,
+        "end": 57
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9857023358345032,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "john@email.com",
+        "confidence": 0.9838739633560181,
+        "start": 8,
+        "end": 22
+       },
+       {
+        "text": "555-1234",
+        "confidence": 0.6104079484939575,
+        "start": 31,
+        "end": 39
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Alice Johnson",
+        "confidence": 0.9953081011772156,
+        "start": 0,
+        "end": 13
+       },
+       {
+        "text": "Bob Smith",
+        "confidence": 0.992497444152832,
+        "start": 34,
+        "end": 43
+       },
+       {
+        "text": "Carol White",
+        "confidence": 0.9922212958335876,
+        "start": 61,
+        "end": 72
+       }
+      ],
+      "company": [
+       {
+        "text": "Acme Corp",
+        "confidence": 0.9861693382263184,
+        "start": 23,
+        "end": 32
+       },
+       {
+        "text": "Initech",
+        "confidence": 0.9720702171325684,
+        "start": 82,
+        "end": 89
+       },
+       {
+        "text": "Globex",
+        "confidence": 0.9718247056007385,
+        "start": 53,
+        "end": 59
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996024966239929,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9941786527633667,
+        "start": 21,
+        "end": 26
+       }
+      ],
+      "location": [
+       {
+        "text": "Cupertino",
+        "confidence": 0.9990766048431396,
+        "start": 65,
+        "end": 74
+       }
+      ],
+      "date": [
+       {
+        "text": "March 15",
+        "confidence": 0.9937437176704407,
+        "start": 78,
+        "end": 86
+       }
+      ],
+      "title": [
+       {
+        "text": "CEO",
+        "confidence": 0.9780524373054504,
+        "start": 14,
+        "end": 17
+       }
+      ],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9985538125038147,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9983384609222412,
+        "start": 22,
+        "end": 35
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9844878315925598,
+        "start": 42,
+        "end": 51
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9805430769920349,
+        "start": 15,
+        "end": 20
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.8179208636283875,
+        "start": 0,
+        "end": 18
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Maria Lopez",
+        "confidence": 0.9966626763343811,
+        "start": 17,
+        "end": 28
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "John",
+        "confidence": 0.9983178377151489,
+        "start": 26,
+        "end": 30
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [
+       {
+        "text": "logo",
+        "confidence": 0.8440169095993042,
+        "start": 50,
+        "end": 54
+       }
+      ],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "นายสมชาย",
+        "confidence": 0.7297157049179077,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "ปตท.",
+        "confidence": 0.9481862783432007,
+        "start": 29,
+        "end": 33
+       }
+      ],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "location": [],
+      "date": [],
+      "title": [],
+      "organization": [],
+      "product": [],
+      "event": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "ner_long_text",
+   "schema": {
+    "entities": [
+     "person",
+     "company",
+     "location"
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9988415837287903,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9935718774795532,
+        "start": 23,
+        "end": 28
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Barack Obama",
+        "confidence": 0.9958603978157043,
+        "start": 19,
+        "end": 31
+       },
+       {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.8999941349029541,
+        "start": 0,
+        "end": 14
+       }
+      ],
+      "company": [
+       {
+        "text": "Tesla",
+        "confidence": 0.9885408282279968,
+        "start": 64,
+        "end": 69
+       },
+       {
+        "text": "Google",
+        "confidence": 0.9877557754516602,
+        "start": 74,
+        "end": 80
+       }
+      ],
+      "location": [
+       {
+        "text": "Berlin",
+        "confidence": 0.9993341565132141,
+        "start": 35,
+        "end": 41
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.999700665473938,
+        "start": 1695,
+        "end": 1700
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996984004974365,
+        "start": 1383,
+        "end": 1388
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996886253356934,
+        "start": 1071,
+        "end": 1076
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996885061264038,
+        "start": 1539,
+        "end": 1544
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996770620346069,
+        "start": 1227,
+        "end": 1232
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996392726898193,
+        "start": 915,
+        "end": 920
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996045231819153,
+        "start": 759,
+        "end": 764
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996042847633362,
+        "start": 603,
+        "end": 608
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9995821118354797,
+        "start": 447,
+        "end": 452
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9995613694190979,
+        "start": 291,
+        "end": 296
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9994532465934753,
+        "start": 135,
+        "end": 140
+       },
+       {
+        "text": "Microsoft",
+        "confidence": 0.998935878276825,
+        "start": 301,
+        "end": 310
+       },
+       {
+        "text": "Microsoft",
+        "confidence": 0.9988480806350708,
+        "start": 145,
+        "end": 154
+       }
+      ],
+      "location": [
+       {
+        "text": "San Francisco",
+        "confidence": 0.9996652603149414,
+        "start": 197,
+        "end": 210
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9995961785316467,
+        "start": 353,
+        "end": 366
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9995777010917664,
+        "start": 509,
+        "end": 522
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9995162487030029,
+        "start": 665,
+        "end": 678
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9942938685417175,
+        "start": 24,
+        "end": 29
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9936766028404236,
+        "start": 0,
+        "end": 5
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9928764700889587,
+        "start": 54,
+        "end": 59
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9983921647071838,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9886066317558289,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9976867437362671,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9953502416610718,
+        "start": 25,
+        "end": 38
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9919083714485168,
+        "start": 48,
+        "end": 57
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9877951145172119,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "john@email.com",
+        "confidence": 0.9794054627418518,
+        "start": 8,
+        "end": 22
+       },
+       {
+        "text": "555-1234",
+        "confidence": 0.7397143244743347,
+        "start": 31,
+        "end": 39
+       }
+      ],
+      "company": [],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Alice Johnson",
+        "confidence": 0.9947431087493896,
+        "start": 0,
+        "end": 13
+       },
+       {
+        "text": "Bob Smith",
+        "confidence": 0.9925058484077454,
+        "start": 34,
+        "end": 43
+       },
+       {
+        "text": "Carol White",
+        "confidence": 0.9919523596763611,
+        "start": 61,
+        "end": 72
+       }
+      ],
+      "company": [
+       {
+        "text": "Acme Corp",
+        "confidence": 0.9903591275215149,
+        "start": 23,
+        "end": 32
+       },
+       {
+        "text": "Initech",
+        "confidence": 0.9840031266212463,
+        "start": 82,
+        "end": 89
+       },
+       {
+        "text": "Globex",
+        "confidence": 0.9828595519065857,
+        "start": 53,
+        "end": 59
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.999244213104248,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9955192804336548,
+        "start": 21,
+        "end": 26
+       }
+      ],
+      "location": [
+       {
+        "text": "Cupertino",
+        "confidence": 0.9993133544921875,
+        "start": 65,
+        "end": 74
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9979711174964905,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9971827268600464,
+        "start": 22,
+        "end": 35
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9914114475250244,
+        "start": 42,
+        "end": 51
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.986761212348938,
+        "start": 15,
+        "end": 20
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.9194042682647705,
+        "start": 0,
+        "end": 18
+       }
+      ],
+      "company": [],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Maria Lopez",
+        "confidence": 0.9960567951202393,
+        "start": 17,
+        "end": 28
+       }
+      ],
+      "company": [],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "John",
+        "confidence": 0.9983685612678528,
+        "start": 26,
+        "end": 30
+       }
+      ],
+      "company": [],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "นายสมชาย",
+        "confidence": 0.6963822841644287,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "ปตท.",
+        "confidence": 0.9331678748130798,
+        "start": 29,
+        "end": 33
+       }
+      ],
+      "location": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "location": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "rel_basic",
+   "schema": {
+    "relations": [
+     "works_at"
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 15,
+   "expected": [
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.8525999188423157
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 23,
+         "end": 28,
+         "confidence": 0.8525999188423157
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Barack Obama",
+         "start": 19,
+         "end": 31,
+         "confidence": 0.5795391201972961
+        },
+        "tail": {
+         "text": "Tesla",
+         "start": 64,
+         "end": 69,
+         "confidence": 0.5795391201972961
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.8669276833534241
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 18,
+         "end": 23,
+         "confidence": 0.8669276833534241
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.5113732814788818
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 48,
+         "end": 57,
+         "confidence": 0.5113732814788818
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 25,
+         "end": 38,
+         "confidence": 0.6251569986343384
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 48,
+         "end": 57,
+         "confidence": 0.6251569986343384
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.937173068523407
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 21,
+         "end": 26,
+         "confidence": 0.937173068523407
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.5507903099060059
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 42,
+         "end": 51,
+         "confidence": 0.5507903099060059
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 22,
+         "end": 35,
+         "confidence": 0.6331559419631958
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 42,
+         "end": 51,
+         "confidence": 0.6331559419631958
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "นายสมชาย",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.5260205268859863
+        },
+        "tail": {
+         "text": "ปตท.",
+         "start": 29,
+         "end": 33,
+         "confidence": 0.5260205268859863
+        }
+       }
+      ]
+     }
+    },
+    {
+     "relation_extraction": {
+      "works_at": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "struct_contact",
+   "schema": {
+    "structures": [
+     {
+      "name": "contact",
+      "fields": [
+       {
+        "name": "email"
+       },
+       {
+        "name": "phone"
+       }
+      ]
+     }
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "contact": [
+      {
+       "email": [
+        {
+         "text": "john@email.com",
+         "confidence": 0.993224561214447,
+         "start": 8,
+         "end": 22
+        }
+       ],
+       "phone": [
+        {
+         "text": "555-1234",
+         "confidence": 0.990965723991394,
+         "start": 31,
+         "end": 39
+        }
+       ]
+      }
+     ]
+    },
+    {},
+    {
+     "contact": [
+      {
+       "email": [
+        {
+         "text": "press@apple.com",
+         "confidence": 0.9962714910507202,
+         "start": 96,
+         "end": 111
+        }
+       ],
+       "phone": []
+      }
+     ]
+    },
+    {},
+    {},
+    {},
+    {
+     "contact": [
+      {
+       "email": [
+        {
+         "text": "email",
+         "confidence": 0.5040189623832703,
+         "start": 115,
+         "end": 120
+        }
+       ],
+       "phone": []
+      }
+     ]
+    },
+    {
+     "contact": [
+      {
+       "email": [],
+       "phone": [
+        {
+         "text": "phone",
+         "confidence": 0.5062662363052368,
+         "start": 109,
+         "end": 114
+        }
+       ]
+      }
+     ]
+    },
+    {},
+    {}
+   ]
+  },
+  {
+   "name": "choices_basic",
+   "schema": {
+    "structures": [
+     {
+      "name": "ticket",
+      "fields": [
+       {
+        "name": "item"
+       },
+       {
+        "name": "issue",
+        "dtype": "str",
+        "choices": [
+         "damaged",
+         "missing",
+         "late"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "Apple",
+         "confidence": 0.7021056413650513,
+         "start": 23,
+         "end": 28
+        },
+        {
+         "text": "Tim Cook",
+         "confidence": 0.5625956058502197,
+         "start": 0,
+         "end": 8
+        }
+       ],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9682790637016296
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "Dr. Jane Smith met Barack Obama",
+         "confidence": 0.6323328018188477,
+         "start": 0,
+         "end": 31
+        }
+       ],
+       "issue": {
+        "text": "late",
+        "confidence": 0.9038431644439697
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [],
+       "issue": {
+        "text": "late",
+        "confidence": 0.9930465817451477
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "phone",
+         "confidence": 0.9604417681694031,
+         "start": 17,
+         "end": 22
+        },
+        {
+         "text": "laptop",
+         "confidence": 0.9579061269760132,
+         "start": 46,
+         "end": 52
+        }
+       ],
+       "issue": {
+        "text": "late",
+        "confidence": 0.9985633492469788
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "Tim Cook",
+         "confidence": 0.9111153483390808,
+         "start": 0,
+         "end": 8
+        }
+       ],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9620174169540405
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "Tim Cook",
+         "confidence": 0.5435768365859985,
+         "start": 0,
+         "end": 8
+        },
+        {
+         "text": "Satya Nadella",
+         "confidence": 0.5411169528961182,
+         "start": 25,
+         "end": 38
+        }
+       ],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9681228995323181
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "555-1234",
+         "confidence": 0.8130670785903931,
+         "start": 31,
+         "end": 39
+        },
+        {
+         "text": "john@email.com",
+         "confidence": 0.7245408296585083,
+         "start": 8,
+         "end": 22
+        }
+       ],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9658824801445007
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [],
+       "issue": {
+        "text": "late",
+        "confidence": 0.9206397533416748
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [],
+       "issue": {
+        "text": "late",
+        "confidence": 0.8698496222496033
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "Satya Nadella",
+         "confidence": 0.7790309190750122,
+         "start": 22,
+         "end": 35
+        },
+        {
+         "text": "Tim Cook",
+         "confidence": 0.7735399007797241,
+         "start": 0,
+         "end": 8
+        }
+       ],
+       "issue": {
+        "text": "late",
+        "confidence": 0.9344261288642883
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "田中太郎は東京のソニーで働いています",
+         "confidence": 0.5344098210334778,
+         "start": 0,
+         "end": 18
+        }
+       ],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9643112421035767
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9968181848526001
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "invoice export",
+         "confidence": 0.9133754372596741,
+         "start": 34,
+         "end": 48
+        }
+       ],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.974823534488678
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [
+        {
+         "text": "logo",
+         "confidence": 0.934306263923645,
+         "start": 50,
+         "end": 54
+        }
+       ],
+       "issue": {
+        "text": "late",
+        "confidence": 0.9956921935081482
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9814960360527039
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "item": [],
+       "issue": {
+        "text": "damaged",
+        "confidence": 0.9766331911087036
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "records_natural_defaults",
+   "schema": {
+    "structures": [
+     {
+      "name": "employment",
+      "mode": "natural",
+      "fields": [
+       {
+        "name": "employee"
+       },
+       {
+        "name": "employer"
+       }
+      ]
+     }
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9967138767242432,
+        "start": 0,
+        "end": 8
+       },
+       "employer": [
+        {
+         "text": "Apple",
+         "confidence": 0.9357845783233643,
+         "start": 23,
+         "end": 28
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.8104725480079651,
+        "start": 0,
+        "end": 14
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Jane Smith",
+        "confidence": 0.6498243808746338,
+        "start": 4,
+        "end": 14
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Barack Obama",
+        "confidence": 0.6791425943374634,
+        "start": 19,
+        "end": 31
+       },
+       "employer": []
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9995400905609131,
+        "start": 230,
+        "end": 238
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9990357160568237,
+        "start": 243,
+        "end": 256
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9995309114456177,
+        "start": 386,
+        "end": 394
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9991270899772644,
+        "start": 399,
+        "end": 412
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9995033740997314,
+        "start": 542,
+        "end": 550
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.999054491519928,
+        "start": 555,
+        "end": 568
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994778037071228,
+        "start": 698,
+        "end": 706
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9989499449729919,
+        "start": 711,
+        "end": 724
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994871616363525,
+        "start": 854,
+        "end": 862
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.998940646648407,
+        "start": 867,
+        "end": 880
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994914531707764,
+        "start": 1010,
+        "end": 1018
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9989191293716431,
+        "start": 1023,
+        "end": 1036
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994915723800659,
+        "start": 1166,
+        "end": 1174
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9989122152328491,
+        "start": 1179,
+        "end": 1192
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994776844978333,
+        "start": 1322,
+        "end": 1330
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9988759160041809,
+        "start": 1335,
+        "end": 1348
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994639754295349,
+        "start": 1478,
+        "end": 1486
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9994603991508484,
+        "start": 1634,
+        "end": 1642
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9993946552276611,
+        "start": 1790,
+        "end": 1798
+       },
+       "employer": []
+      }
+     ]
+    },
+    {},
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9971386194229126,
+        "start": 0,
+        "end": 8
+       },
+       "employer": [
+        {
+         "text": "Apple",
+         "confidence": 0.9815791845321655,
+         "start": 18,
+         "end": 23
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.995697021484375,
+        "start": 0,
+        "end": 8
+       },
+       "employer": [
+        {
+         "text": "Apple",
+         "confidence": 0.9284194707870483,
+         "start": 18,
+         "end": 23
+        }
+       ]
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9910935759544373,
+        "start": 25,
+        "end": 38
+       },
+       "employer": [
+        {
+         "text": "Microsoft",
+         "confidence": 0.5496763586997986,
+         "start": 48,
+         "end": 57
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "555-1234",
+        "confidence": 0.9152568578720093,
+        "start": 31,
+        "end": 39
+       },
+       "employer": []
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Alice Johnson",
+        "confidence": 0.9927137494087219,
+        "start": 0,
+        "end": 13
+       },
+       "employer": [
+        {
+         "text": "Acme Corp",
+         "confidence": 0.9613555669784546,
+         "start": 23,
+         "end": 32
+        }
+       ]
+      },
+      {
+       "employee": {
+        "text": "Bob Smith",
+        "confidence": 0.9906039834022522,
+        "start": 34,
+        "end": 43
+       },
+       "employer": []
+      },
+      {
+       "employee": {
+        "text": "Carol White",
+        "confidence": 0.9898331165313721,
+        "start": 61,
+        "end": 72
+       },
+       "employer": [
+        {
+         "text": "Initech",
+         "confidence": 0.5560889840126038,
+         "start": 82,
+         "end": 89
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9963745474815369,
+        "start": 0,
+        "end": 8
+       },
+       "employer": [
+        {
+         "text": "Apple",
+         "confidence": 0.9769592881202698,
+         "start": 21,
+         "end": 26
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Tim Cook",
+        "confidence": 0.9940741658210754,
+        "start": 0,
+        "end": 8
+       },
+       "employer": [
+        {
+         "text": "Apple",
+         "confidence": 0.7841535210609436,
+         "start": 15,
+         "end": 20
+        }
+       ]
+      },
+      {
+       "employee": {
+        "text": "Satya Nadella",
+        "confidence": 0.9927101135253906,
+        "start": 22,
+        "end": 35
+       },
+       "employer": [
+        {
+         "text": "Microsoft",
+         "confidence": 0.6529940962791443,
+         "start": 42,
+         "end": 51
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.9632768630981445,
+        "start": 0,
+        "end": 18
+       },
+       "employer": []
+      }
+     ]
+    },
+    {},
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "Maria Lopez",
+        "confidence": 0.8204282522201538,
+        "start": 17,
+        "end": 28
+       },
+       "employer": [
+        {
+         "text": "Maria Lopez",
+         "confidence": 0.5865623950958252,
+         "start": 17,
+         "end": 28
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "John",
+        "confidence": 0.9782283306121826,
+        "start": 26,
+        "end": 30
+       },
+       "employer": []
+      }
+     ]
+    },
+    {
+     "employment": [
+      {
+       "employee": {
+        "text": "นายสมชาย",
+        "confidence": 0.5925495028495789,
+        "start": 0,
+        "end": 8
+       },
+       "employer": []
+      }
+     ]
+    },
+    {}
+   ]
+  },
+  {
+   "name": "records_latent",
+   "schema": {
+    "structures": [
+     {
+      "name": "leadership",
+      "mode": "latent",
+      "fields": [
+       {
+        "name": "person",
+        "dtype": "str"
+       },
+       {
+        "name": "company",
+        "dtype": "str"
+       }
+      ]
+     }
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "leadership": [
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.6738576292991638,
+        "start": 23,
+        "end": 28
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.5903337001800537,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.6410107612609863,
+        "start": 23,
+        "end": 28
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9867081642150879,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8566207885742188,
+        "start": 23,
+        "end": 28
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.991004467010498,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.5713266730308533,
+        "start": 23,
+        "end": 28
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.6035663485527039,
+        "start": 23,
+        "end": 28
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9012638330459595,
+        "start": 23,
+        "end": 28
+       }
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": null,
+       "company": {
+        "text": "Google",
+        "confidence": 0.7618894577026367,
+        "start": 74,
+        "end": 80
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Google",
+        "confidence": 0.6389819383621216,
+        "start": 74,
+        "end": 80
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Tesla",
+        "confidence": 0.5363595485687256,
+        "start": 64,
+        "end": 69
+       }
+      },
+      {
+       "person": {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.5668254494667053,
+        "start": 0,
+        "end": 14
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Barack Obama",
+        "confidence": 0.5399799942970276,
+        "start": 19,
+        "end": 31
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.820203959941864,
+        "start": 0,
+        "end": 14
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Google",
+        "confidence": 0.5442264676094055,
+        "start": 74,
+        "end": 80
+       }
+      },
+      {
+       "person": {
+        "text": "Jane Smith",
+        "confidence": 0.7083509564399719,
+        "start": 4,
+        "end": 14
+       },
+       "company": null
+      }
+     ]
+    },
+    {},
+    {
+     "leadership": [
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9181849956512451,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9795589447021484,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9652919173240662,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8226416110992432,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.6124501824378967,
+        "start": 0,
+        "end": 5
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7882814407348633,
+        "start": 0,
+        "end": 5
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7605383992195129,
+        "start": 0,
+        "end": 5
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8759820461273193,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.5005663633346558,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7340771555900574,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.968137800693512,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.5167286396026611,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8434887528419495,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.812938928604126,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.6876755356788635,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9769575595855713,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7815963625907898,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9876960515975952,
+        "start": 0,
+        "end": 5
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9793233871459961,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9622449278831482,
+        "start": 24,
+        "end": 29
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9821244478225708,
+        "start": 54,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8595133423805237,
+        "start": 54,
+        "end": 59
+       }
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9073299169540405,
+        "start": 18,
+        "end": 23
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.916521430015564,
+        "start": 18,
+        "end": 23
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9765427708625793,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7898211479187012,
+        "start": 18,
+        "end": 23
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.781342625617981,
+        "start": 18,
+        "end": 23
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9739302396774292,
+        "start": 18,
+        "end": 23
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9797659516334534,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9068536162376404,
+        "start": 18,
+        "end": 23
+       }
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9114460945129395,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.8173313736915588,
+        "start": 48,
+        "end": 57
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.524142861366272,
+        "start": 18,
+        "end": 23
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9374701976776123,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.8060957193374634,
+        "start": 48,
+        "end": 57
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.5614587664604187,
+        "start": 48,
+        "end": 57
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.8680480718612671,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9843741059303284,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.5106647610664368,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8467819094657898,
+        "start": 18,
+        "end": 23
+       }
+      }
+     ]
+    },
+    {},
+    {
+     "leadership": [
+      {
+       "person": null,
+       "company": {
+        "text": "Initech",
+        "confidence": 0.5735408663749695,
+        "start": 82,
+        "end": 89
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Globex",
+        "confidence": 0.5190714597702026,
+        "start": 53,
+        "end": 59
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Globex",
+        "confidence": 0.6367023587226868,
+        "start": 53,
+        "end": 59
+       }
+      },
+      {
+       "person": {
+        "text": "Alice Johnson",
+        "confidence": 0.9675450921058655,
+        "start": 0,
+        "end": 13
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Alice Johnson",
+        "confidence": 0.9067718386650085,
+        "start": 0,
+        "end": 13
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Alice Johnson",
+        "confidence": 0.8857464790344238,
+        "start": 0,
+        "end": 13
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Alice Johnson",
+        "confidence": 0.8262788653373718,
+        "start": 0,
+        "end": 13
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Initech",
+        "confidence": 0.8342593312263489,
+        "start": 82,
+        "end": 89
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Initech",
+        "confidence": 0.8313932418823242,
+        "start": 82,
+        "end": 89
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Acme Corp",
+        "confidence": 0.5652591586112976,
+        "start": 23,
+        "end": 32
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Initech",
+        "confidence": 0.8322446346282959,
+        "start": 82,
+        "end": 89
+       }
+      },
+      {
+       "person": {
+        "text": "Alice Johnson",
+        "confidence": 0.9714484810829163,
+        "start": 0,
+        "end": 13
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Alice Johnson",
+        "confidence": 0.5766017436981201,
+        "start": 0,
+        "end": 13
+       },
+       "company": {
+        "text": "Acme Corp",
+        "confidence": 0.9839268326759338,
+        "start": 23,
+        "end": 32
+       }
+      },
+      {
+       "person": {
+        "text": "Carol White",
+        "confidence": 0.701088011264801,
+        "start": 61,
+        "end": 72
+       },
+       "company": {
+        "text": "Initech",
+        "confidence": 0.6645400524139404,
+        "start": 82,
+        "end": 89
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Acme Corp",
+        "confidence": 0.5691038370132446,
+        "start": 23,
+        "end": 32
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Globex",
+        "confidence": 0.6098212003707886,
+        "start": 53,
+        "end": 59
+       }
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.957514762878418,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8736091256141663,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8013378977775574,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8278281092643738,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8244947791099548,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7840170860290527,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8374479413032532,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8123980164527893,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8412131667137146,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9075035452842712,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9212287068367004,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8943430781364441,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7485894560813904,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7774331569671631,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.6367349624633789,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9741777777671814,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7906439900398254,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.8269715905189514,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.7793633341789246,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.940916121006012,
+        "start": 0,
+        "end": 8
+       },
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8080813884735107,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9461711645126343,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.8431181907653809,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9132687449455261,
+        "start": 21,
+        "end": 26
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Apple",
+        "confidence": 0.9017252326011658,
+        "start": 21,
+        "end": 26
+       }
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9558097720146179,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.9375697374343872,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.8284974694252014,
+        "start": 42,
+        "end": 51
+       }
+      },
+      {
+       "person": {
+        "text": "Tim Cook",
+        "confidence": 0.982586681842804,
+        "start": 0,
+        "end": 8
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.6728478670120239,
+        "start": 42,
+        "end": 51
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.6099055409431458,
+        "start": 42,
+        "end": 51
+       }
+      },
+      {
+       "person": {
+        "text": "Satya Nadella",
+        "confidence": 0.5403111577033997,
+        "start": 22,
+        "end": 35
+       },
+       "company": null
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "Microsoft",
+        "confidence": 0.6953241229057312,
+        "start": 42,
+        "end": 51
+       }
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.8784712553024292,
+        "start": 0,
+        "end": 18
+       },
+       "company": null
+      }
+     ]
+    },
+    {},
+    {
+     "leadership": [
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.5400502681732178,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.6591665744781494,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.5849252343177795,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.5003307461738586,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.6039319038391113,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.5050909519195557,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.5458555817604065,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "Maria Lopez",
+        "confidence": 0.5408693552017212,
+        "start": 17,
+        "end": 28
+       },
+       "company": null
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.5323988795280457,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.561708390712738,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.6812984943389893,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.9123480916023254,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.9938992261886597,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.7909924387931824,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.8852883577346802,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.785866379737854,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.7934068441390991,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.9431002736091614,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.6235994696617126,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.9343299865722656,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.781091570854187,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.8278680443763733,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.8574056029319763,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.8327786922454834,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.7088091969490051,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.7006133794784546,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.7949281334877014,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      },
+      {
+       "person": {
+        "text": "John",
+        "confidence": 0.8622245192527771,
+        "start": 26,
+        "end": 30
+       },
+       "company": null
+      }
+     ]
+    },
+    {
+     "leadership": [
+      {
+       "person": null,
+       "company": {
+        "text": "ปตท.",
+        "confidence": 0.6119447946548462,
+        "start": 29,
+        "end": 33
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "ปตท.",
+        "confidence": 0.6002475023269653,
+        "start": 29,
+        "end": 33
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "ปตท.",
+        "confidence": 0.7163182497024536,
+        "start": 29,
+        "end": 33
+       }
+      },
+      {
+       "person": null,
+       "company": {
+        "text": "ปตท.",
+        "confidence": 0.7062556743621826,
+        "start": 29,
+        "end": 33
+       }
+      }
+     ]
+    },
+    {}
+   ]
+  },
+  {
+   "name": "combined_all_tasks",
+   "schema": {
+    "entities": [
+     "person",
+     "company",
+     "location",
+     "date"
+    ],
+    "classification": {
+     "task": "sentiment",
+     "labels": [
+      "positive",
+      "negative"
+     ]
+    },
+    "structures": [
+     {
+      "name": "contact",
+      "fields": [
+       {
+        "name": "email"
+       }
+      ]
+     }
+    ],
+    "relations": [
+     "works_at"
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 16,
+   "expected": [
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996024966239929,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9987890124320984,
+        "start": 23,
+        "end": 28
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.995333731174469
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.9632221460342407
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 23,
+         "end": 28,
+         "confidence": 0.9632221460342407
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Barack Obama",
+        "confidence": 0.9977452158927917,
+        "start": 19,
+        "end": 31
+       },
+       {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.9573149085044861,
+        "start": 0,
+        "end": 14
+       }
+      ],
+      "company": [
+       {
+        "text": "Google",
+        "confidence": 0.9982556700706482,
+        "start": 74,
+        "end": 80
+       },
+       {
+        "text": "Tesla",
+        "confidence": 0.9971485733985901,
+        "start": 64,
+        "end": 69
+       }
+      ],
+      "location": [
+       {
+        "text": "Berlin",
+        "confidence": 0.999944806098938,
+        "start": 35,
+        "end": 41
+       }
+      ],
+      "date": [
+       {
+        "text": "Tuesday",
+        "confidence": 0.9985629916191101,
+        "start": 45,
+        "end": 52
+       }
+      ]
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9933063387870789
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9999029636383057,
+        "start": 230,
+        "end": 238
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998949766159058,
+        "start": 386,
+        "end": 394
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998914003372192,
+        "start": 542,
+        "end": 550
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.999883770942688,
+        "start": 854,
+        "end": 862
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998834133148193,
+        "start": 1010,
+        "end": 1018
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998812675476074,
+        "start": 698,
+        "end": 706
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.999875545501709,
+        "start": 1634,
+        "end": 1642
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998537302017212,
+        "start": 1790,
+        "end": 1798
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9998747110366821,
+        "start": 1227,
+        "end": 1232
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998730421066284,
+        "start": 1071,
+        "end": 1076
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998607635498047,
+        "start": 915,
+        "end": 920
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998552799224854,
+        "start": 603,
+        "end": 608
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998550415039062,
+        "start": 447,
+        "end": 452
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998457431793213,
+        "start": 759,
+        "end": 764
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998372793197632,
+        "start": 291,
+        "end": 296
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9997462630271912,
+        "start": 135,
+        "end": 140
+       }
+      ],
+      "location": [
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999525547027588,
+        "start": 1757,
+        "end": 1770
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999134540557861,
+        "start": 1601,
+        "end": 1614
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999111890792847,
+        "start": 197,
+        "end": 210
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.999904990196228,
+        "start": 353,
+        "end": 366
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999020099639893,
+        "start": 509,
+        "end": 522
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9998997449874878,
+        "start": 41,
+        "end": 54
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9998984336853027,
+        "start": 1445,
+        "end": 1458
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9998939037322998,
+        "start": 977,
+        "end": 990
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9998931884765625,
+        "start": 1133,
+        "end": 1146
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.999891996383667,
+        "start": 1289,
+        "end": 1302
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9998875856399536,
+        "start": 821,
+        "end": 834
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9998835325241089,
+        "start": 665,
+        "end": 678
+       }
+      ],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9955501556396484
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9994021654129028,
+        "start": 24,
+        "end": 29
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9992437362670898,
+        "start": 54,
+        "end": 59
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9990768432617188,
+        "start": 0,
+        "end": 5
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9960099458694458
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996064305305481,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9986905455589294,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9528181552886963
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.9824638962745667
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 18,
+         "end": 23,
+         "confidence": 0.9824638962745667
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9991130232810974,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9977076053619385,
+        "start": 25,
+        "end": 38
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9981347322463989,
+        "start": 48,
+        "end": 57
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9979548454284668,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9311575889587402
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.5296725630760193
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 48,
+         "end": 57,
+         "confidence": 0.5296725630760193
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 25,
+         "end": 38,
+         "confidence": 0.6435166001319885
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 48,
+         "end": 57,
+         "confidence": 0.6435166001319885
+        }
+       }
+      ]
+     }
+    },
+    {
+     "contact": [
+      {
+       "email": [
+        {
+         "text": "john@email.com",
+         "confidence": 0.9985547661781311,
+         "start": 8,
+         "end": 22
+        }
+       ]
+      }
+     ],
+     "entities": {
+      "person": [
+       {
+        "text": "john@email.com",
+        "confidence": 0.9716662764549255,
+        "start": 8,
+        "end": 22
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9143931269645691
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Alice Johnson",
+        "confidence": 0.9970507621765137,
+        "start": 0,
+        "end": 13
+       },
+       {
+        "text": "Bob Smith",
+        "confidence": 0.9955320358276367,
+        "start": 34,
+        "end": 43
+       },
+       {
+        "text": "Carol White",
+        "confidence": 0.995394766330719,
+        "start": 61,
+        "end": 72
+       }
+      ],
+      "company": [
+       {
+        "text": "Initech",
+        "confidence": 0.9951582551002502,
+        "start": 82,
+        "end": 89
+       },
+       {
+        "text": "Globex",
+        "confidence": 0.9950639605522156,
+        "start": 53,
+        "end": 59
+       },
+       {
+        "text": "Acme Corp",
+        "confidence": 0.9799538850784302,
+        "start": 23,
+        "end": 32
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9705295562744141
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Alice Johnson",
+         "start": 0,
+         "end": 13,
+         "confidence": 0.5527400970458984
+        },
+        "tail": {
+         "text": "Acme Corp",
+         "start": 23,
+         "end": 32,
+         "confidence": 0.5527400970458984
+        }
+       }
+      ]
+     }
+    },
+    {
+     "contact": [
+      {
+       "email": [
+        {
+         "text": "press@apple.com",
+         "confidence": 0.9989036321640015,
+         "start": 96,
+         "end": 111
+        }
+       ]
+      }
+     ],
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998986721038818,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.999051034450531,
+        "start": 21,
+        "end": 26
+       }
+      ],
+      "location": [
+       {
+        "text": "Cupertino",
+        "confidence": 0.9998791217803955,
+        "start": 65,
+        "end": 74
+       }
+      ],
+      "date": [
+       {
+        "text": "March 15",
+        "confidence": 0.9986774325370789,
+        "start": 78,
+        "end": 86
+       }
+      ]
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9999933242797852
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.9762493371963501
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 21,
+         "end": 26,
+         "confidence": 0.9762493371963501
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9992412328720093,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9986976385116577,
+        "start": 22,
+        "end": 35
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9977045655250549,
+        "start": 42,
+        "end": 51
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9969866871833801,
+        "start": 15,
+        "end": 20
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9897462129592896
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.525993824005127
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 42,
+         "end": 51,
+         "confidence": 0.525993824005127
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 22,
+         "end": 35,
+         "confidence": 0.636532187461853
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 42,
+         "end": 51,
+         "confidence": 0.636532187461853
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.9901189804077148,
+        "start": 0,
+        "end": 18
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.7961796522140503
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.7237848043441772
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "contact": [
+      {
+       "email": [
+        {
+         "text": "email",
+         "confidence": 0.9518154859542847,
+         "start": 115,
+         "end": 120
+        }
+       ]
+      }
+     ],
+     "entities": {
+      "person": [
+       {
+        "text": "Maria Lopez",
+        "confidence": 0.998664140701294,
+        "start": 17,
+        "end": 28
+       }
+      ],
+      "company": [],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "negative",
+      "confidence": 0.9984195232391357
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "John",
+        "confidence": 0.9996984004974365,
+        "start": 26,
+        "end": 30
+       }
+      ],
+      "company": [],
+      "location": [
+       {
+        "text": "phone",
+        "confidence": 0.9029662609100342,
+        "start": 109,
+        "end": 114
+       }
+      ],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9046047329902649
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "ปตท.",
+        "confidence": 0.9682058095932007,
+        "start": 29,
+        "end": 33
+       }
+      ],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9065903425216675
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "นายสมชาย ใจด",
+         "start": 0,
+         "end": 12,
+         "confidence": 0.620055079460144
+        },
+        "tail": {
+         "text": "ปตท.",
+         "start": 29,
+         "end": 33,
+         "confidence": 0.620055079460144
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "location": [],
+      "date": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.5897860527038574
+     },
+     "relation_extraction": {
+      "works_at": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "cls_multi_label",
+   "schema": {
+    "classification": {
+     "task": "topic",
+     "labels": [
+      "sports",
+      "technology",
+      "politics",
+      "food"
+     ],
+     "multi_label": true
+    }
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.8807275891304016
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.8699474930763245
+      },
+      {
+       "label": "politics",
+       "confidence": 0.7035367488861084
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.41027358174324036
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.9984696507453918
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.9003103375434875
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.9944461584091187
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "politics",
+       "confidence": 0.552483320236206
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.9898961782455444
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.8853147029876709
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.9977645874023438
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "politics",
+       "confidence": 0.3672047555446625
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "politics",
+       "confidence": 0.49002692103385925
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.3415473401546478
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "technology",
+       "confidence": 0.8061143159866333
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "politics",
+       "confidence": 0.9764304757118225
+      }
+     ]
+    },
+    {
+     "topic": [
+      {
+       "label": "politics",
+       "confidence": 0.7849783897399902
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "four_choice_fields",
+   "schema": {
+    "structures": [
+     {
+      "name": "ticket",
+      "fields": [
+       {
+        "name": "requester",
+        "dtype": "str"
+       },
+       {
+        "name": "urgent",
+        "dtype": "str",
+        "choices": [
+         "yes",
+         "no"
+        ]
+       },
+       {
+        "name": "priority",
+        "dtype": "str",
+        "choices": [
+         "low",
+         "medium",
+         "high"
+        ]
+       },
+       {
+        "name": "billable",
+        "dtype": "str",
+        "choices": [
+         "yes",
+         "no"
+        ]
+       },
+       {
+        "name": "channel",
+        "dtype": "str",
+        "choices": [
+         "email",
+         "phone",
+         "chat"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.995577335357666,
+        "start": 0,
+        "end": 8
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.982047438621521
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.999821126461029
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999547004699707
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9959263801574707
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.9802005290985107,
+        "start": 0,
+        "end": 14
+       },
+       "urgent": {
+        "text": "yes",
+        "confidence": 0.9943504929542542
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9998540878295898
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999487400054932
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9999901056289673
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9773916006088257,
+        "start": 230,
+        "end": 238
+       },
+       "urgent": {
+        "text": "yes",
+        "confidence": 0.9910936951637268
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9991980195045471
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.999991774559021
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9999885559082031
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Apple",
+        "confidence": 0.9862111210823059,
+        "start": 54,
+        "end": 59
+       },
+       "urgent": {
+        "text": "yes",
+        "confidence": 0.9832116961479187
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9968001842498779
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999299049377441
+       },
+       "channel": {
+        "text": "phone",
+        "confidence": 0.9999589920043945
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9978609681129456,
+        "start": 0,
+        "end": 8
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9968576431274414
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9995483756065369
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999061822891235
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9986454844474792
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9885272979736328,
+        "start": 0,
+        "end": 8
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9921308159828186
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9994980096817017
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999500513076782
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9944080114364624
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "john@email.com",
+        "confidence": 0.9839094281196594,
+        "start": 8,
+        "end": 22
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9970828890800476
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9989369511604309
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999582767486572
+       },
+       "channel": {
+        "text": "email",
+        "confidence": 0.9999759197235107
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Bob Smith",
+        "confidence": 0.9917941689491272,
+        "start": 34,
+        "end": 43
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9883253574371338
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9996998310089111
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999659061431885
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.999854326248169
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.961967408657074,
+        "start": 0,
+        "end": 8
+       },
+       "urgent": {
+        "text": "yes",
+        "confidence": 0.9938035011291504
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9999823570251465
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999830722808838
+       },
+       "channel": {
+        "text": "email",
+        "confidence": 0.9999958276748657
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9945231676101685,
+        "start": 0,
+        "end": 8
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9960858821868896
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.999749481678009
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999496936798096
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9984400868415833
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.9288105368614197,
+        "start": 0,
+        "end": 18
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9848196506500244
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9996709823608398
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999586343765259
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9998960494995117
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": null,
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9942796230316162
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9994621872901917
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999690055847168
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9999241828918457
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Maria Lopez",
+        "confidence": 0.9987855553627014,
+        "start": 17,
+        "end": 28
+       },
+       "urgent": {
+        "text": "yes",
+        "confidence": 0.999987006187439
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9999877214431763
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999842643737793
+       },
+       "channel": {
+        "text": "email",
+        "confidence": 0.999977707862854
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "John",
+        "confidence": 0.9984855055809021,
+        "start": 26,
+        "end": 30
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9997956156730652
+       },
+       "priority": {
+        "text": "low",
+        "confidence": 0.9999922513961792
+       },
+       "billable": {
+        "text": "no",
+        "confidence": 0.9994200468063354
+       },
+       "channel": {
+        "text": "phone",
+        "confidence": 0.9999934434890747
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": null,
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9735697507858276
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9996834993362427
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999722242355347
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9998457431793213
+       }
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "राम कुमार दिल्ली में टाटा कंपनी के लिए काम",
+        "confidence": 0.6185866594314575,
+        "start": 0,
+        "end": 42
+       },
+       "urgent": {
+        "text": "no",
+        "confidence": 0.9846908450126648
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.999846339225769
+       },
+       "billable": {
+        "text": "yes",
+        "confidence": 0.9999620914459229
+       },
+       "channel": {
+        "text": "chat",
+        "confidence": 0.9998859167098999
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "records_with_choices",
+   "schema": {
+    "structures": [
+     {
+      "name": "ticket",
+      "mode": "natural",
+      "fields": [
+       {
+        "name": "requester",
+        "dtype": "str",
+        "cardinality": "required_one",
+        "exclusive": true
+       },
+       {
+        "name": "priority",
+        "dtype": "str",
+        "choices": [
+         "low",
+         "medium",
+         "high"
+        ],
+        "cardinality": "required_one",
+        "exclusive": true
+       },
+       {
+        "name": "channel",
+        "dtype": "list",
+        "choices": [
+         "email",
+         "phone",
+         "chat"
+        ],
+        "cardinality": "zero_or_more",
+        "exclusive": true
+       }
+      ]
+     }
+    ]
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 0,
+   "expected": [
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9921256899833679,
+        "start": 0,
+        "end": 8
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9991558790206909
+       },
+       "channel": [
+        {
+         "text": "email",
+         "confidence": 0.5614318251609802
+        },
+        {
+         "text": "phone",
+         "confidence": 0.7690292596817017
+        },
+        {
+         "text": "chat",
+         "confidence": 0.9890727400779724
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.9415602684020996,
+        "start": 0,
+        "end": 14
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9972099661827087
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999427795410156
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Barack Obama",
+        "confidence": 0.8262611627578735,
+        "start": 19,
+        "end": 31
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9972099661827087
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999427795410156
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9471377730369568,
+        "start": 74,
+        "end": 82
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.6734914779663086,
+        "start": 87,
+        "end": 100
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9556941390037537,
+        "start": 230,
+        "end": 238
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.7432770133018494,
+        "start": 243,
+        "end": 256
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9520730376243591,
+        "start": 386,
+        "end": 394
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.7496069073677063,
+        "start": 399,
+        "end": 412
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9474103450775146,
+        "start": 542,
+        "end": 550
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.743463397026062,
+        "start": 555,
+        "end": 568
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.943615734577179,
+        "start": 698,
+        "end": 706
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.7437019944190979,
+        "start": 711,
+        "end": 724
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9400938749313354,
+        "start": 854,
+        "end": 862
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.7412489652633667,
+        "start": 867,
+        "end": 880
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9366103410720825,
+        "start": 1010,
+        "end": 1018
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9318599700927734,
+        "start": 1166,
+        "end": 1174
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.928895890712738,
+        "start": 1322,
+        "end": 1330
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9234581589698792,
+        "start": 1478,
+        "end": 1486
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.917208194732666,
+        "start": 1790,
+        "end": 1798
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9975437521934509
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9999569654464722
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Apple",
+        "confidence": 0.8257449269294739,
+        "start": 0,
+        "end": 5
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9864102005958557
+       },
+       "channel": [
+        {
+         "text": "phone",
+         "confidence": 0.999821126461029,
+         "start": 17,
+         "end": 22
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Apple",
+        "confidence": 0.8459832072257996,
+        "start": 24,
+        "end": 29
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9864102005958557
+       },
+       "channel": []
+      },
+      {
+       "requester": {
+        "text": "Apple",
+        "confidence": 0.88849937915802,
+        "start": 54,
+        "end": 59
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9864102005958557
+       },
+       "channel": []
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.996383547782898,
+        "start": 0,
+        "end": 8
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9984283447265625
+       },
+       "channel": [
+        {
+         "text": "phone",
+         "confidence": 0.6456295251846313
+        },
+        {
+         "text": "chat",
+         "confidence": 0.9959694147109985
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9848570823669434,
+        "start": 0,
+        "end": 8
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9979987740516663
+       },
+       "channel": [
+        {
+         "text": "phone",
+         "confidence": 0.5951023697853088
+        },
+        {
+         "text": "chat",
+         "confidence": 0.9940782785415649
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.9739961624145508,
+        "start": 25,
+        "end": 38
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9979987740516663
+       },
+       "channel": [
+        {
+         "text": "phone",
+         "confidence": 0.5951023697853088
+        },
+        {
+         "text": "chat",
+         "confidence": 0.9940782785415649
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "john@email.com",
+        "confidence": 0.987938642501831,
+        "start": 8,
+        "end": 22
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9926464557647705
+       },
+       "channel": [
+        {
+         "text": "email",
+         "confidence": 0.9998970031738281,
+         "start": 13,
+         "end": 18
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Alice Johnson",
+        "confidence": 0.9837018251419067,
+        "start": 0,
+        "end": 13
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9971591234207153
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9997231364250183
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Bob Smith",
+        "confidence": 0.9885144829750061,
+        "start": 34,
+        "end": 43
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9971591234207153
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9997231364250183
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Carol White",
+        "confidence": 0.9842377305030823,
+        "start": 61,
+        "end": 72
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9971591234207153
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9997231364250183
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "press@apple.com",
+        "confidence": 0.7075576782226562,
+        "start": 96,
+        "end": 111
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9996681213378906
+       },
+       "channel": [
+        {
+         "text": "email",
+         "confidence": 0.9999839067459106
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Tim Cook",
+        "confidence": 0.9943746328353882,
+        "start": 0,
+        "end": 8
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9986812472343445
+       },
+       "channel": [
+        {
+         "text": "email",
+         "confidence": 0.6236613988876343
+        },
+        {
+         "text": "phone",
+         "confidence": 0.6590381264686584
+        },
+        {
+         "text": "chat",
+         "confidence": 0.9950559139251709
+        }
+       ]
+      },
+      {
+       "requester": {
+        "text": "Satya Nadella",
+        "confidence": 0.9929401874542236,
+        "start": 22,
+        "end": 35
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9986812472343445
+       },
+       "channel": [
+        {
+         "text": "email",
+         "confidence": 0.6236613988876343
+        },
+        {
+         "text": "phone",
+         "confidence": 0.6590381264686584
+        },
+        {
+         "text": "chat",
+         "confidence": 0.9950559139251709
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.8783762454986572,
+        "start": 0,
+        "end": 18
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.997744083404541
+       },
+       "channel": [
+        {
+         "text": "chat",
+         "confidence": 0.9995978474617004
+        }
+       ]
+      }
+     ]
+    },
+    {},
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "Maria Lopez",
+        "confidence": 0.9993124008178711,
+        "start": 17,
+        "end": 28
+       },
+       "priority": {
+        "text": "high",
+        "confidence": 0.9999879598617554,
+        "start": 76,
+        "end": 80
+       },
+       "channel": [
+        {
+         "text": "email",
+         "confidence": 0.9999704360961914,
+         "start": 115,
+         "end": 120
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ticket": [
+      {
+       "requester": {
+        "text": "John",
+        "confidence": 0.9989736080169678,
+        "start": 26,
+        "end": 30
+       },
+       "priority": {
+        "text": "low",
+        "confidence": 0.9999754428863525,
+        "start": 0,
+        "end": 3
+       },
+       "channel": [
+        {
+         "text": "phone",
+         "confidence": 0.9999709129333496,
+         "start": 109,
+         "end": 114
+        }
+       ]
+      }
+     ]
+    },
+    {},
+    {}
+   ]
+  },
+  {
+   "name": "two_classifications_and_relations",
+   "schema": {
+    "entities": [
+     "person",
+     "company",
+     "city"
+    ],
+    "relations": [
+     "works_at",
+     "located_in"
+    ],
+    "classification": {
+     "task": "sentiment",
+     "labels": [
+      "positive",
+      "negative",
+      "neutral"
+     ]
+    }
+   },
+   "threshold": 0.5,
+   "python_batch_diffs": 32,
+   "expected": [
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996083378791809,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9984293580055237,
+        "start": 23,
+        "end": 28
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.7652915120124817
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.9695737957954407
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 23,
+         "end": 28,
+         "confidence": 0.9695737957954407
+        }
+       }
+      ],
+      "located_in": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.617807149887085
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 23,
+         "end": 28,
+         "confidence": 0.617807149887085
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Barack Obama",
+        "confidence": 0.9972140192985535,
+        "start": 19,
+        "end": 31
+       },
+       {
+        "text": "Dr. Jane Smith",
+        "confidence": 0.9459767937660217,
+        "start": 0,
+        "end": 14
+       }
+      ],
+      "company": [
+       {
+        "text": "Google",
+        "confidence": 0.9975296854972839,
+        "start": 74,
+        "end": 80
+       },
+       {
+        "text": "Tesla",
+        "confidence": 0.9961752891540527,
+        "start": 64,
+        "end": 69
+       }
+      ],
+      "city": [
+       {
+        "text": "Berlin",
+        "confidence": 0.9999654293060303,
+        "start": 35,
+        "end": 41
+       }
+      ]
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9623135924339294
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Barack Obama",
+         "start": 19,
+         "end": 31,
+         "confidence": 0.5598303079605103
+        },
+        "tail": {
+         "text": "Tesla",
+         "start": 64,
+         "end": 69,
+         "confidence": 0.5598303079605103
+        }
+       },
+       {
+        "head": {
+         "text": "Barack Obama",
+         "start": 19,
+         "end": 31,
+         "confidence": 0.5125522017478943
+        },
+        "tail": {
+         "text": "Google",
+         "start": 74,
+         "end": 80,
+         "confidence": 0.5125522017478943
+        }
+       }
+      ],
+      "located_in": [
+       {
+        "head": {
+         "text": "Jane Smith",
+         "start": 4,
+         "end": 14,
+         "confidence": 0.694972813129425
+        },
+        "tail": {
+         "text": "Berlin",
+         "start": 35,
+         "end": 41,
+         "confidence": 0.694972813129425
+        }
+       },
+       {
+        "head": {
+         "text": "Barack Obama",
+         "start": 19,
+         "end": 31,
+         "confidence": 0.673095703125
+        },
+        "tail": {
+         "text": "Berlin",
+         "start": 35,
+         "end": 41,
+         "confidence": 0.673095703125
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998961687088013,
+        "start": 542,
+        "end": 550
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998893737792969,
+        "start": 1010,
+        "end": 1018
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998879432678223,
+        "start": 1166,
+        "end": 1174
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998874664306641,
+        "start": 1322,
+        "end": 1330
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998868703842163,
+        "start": 854,
+        "end": 862
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998844861984253,
+        "start": 1478,
+        "end": 1486
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998842477798462,
+        "start": 1634,
+        "end": 1642
+       },
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998680353164673,
+        "start": 1790,
+        "end": 1798
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.999832272529602,
+        "start": 1227,
+        "end": 1232
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998273849487305,
+        "start": 1071,
+        "end": 1076
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998144507408142,
+        "start": 915,
+        "end": 920
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9998015761375427,
+        "start": 603,
+        "end": 608
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9997991919517517,
+        "start": 759,
+        "end": 764
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.999796450138092,
+        "start": 447,
+        "end": 452
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9997807145118713,
+        "start": 291,
+        "end": 296
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9996861219406128,
+        "start": 135,
+        "end": 140
+       }
+      ],
+      "city": [
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999945163726807,
+        "start": 1757,
+        "end": 1770
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999920129776001,
+        "start": 1601,
+        "end": 1614
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999912977218628,
+        "start": 1445,
+        "end": 1458
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999902248382568,
+        "start": 1289,
+        "end": 1302
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999898672103882,
+        "start": 977,
+        "end": 990
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999896287918091,
+        "start": 1133,
+        "end": 1146
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.99998939037323,
+        "start": 821,
+        "end": 834
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999891519546509,
+        "start": 509,
+        "end": 522
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999889135360718,
+        "start": 353,
+        "end": 366
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999880790710449,
+        "start": 197,
+        "end": 210
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999878406524658,
+        "start": 665,
+        "end": 678
+       },
+       {
+        "text": "San Francisco",
+        "confidence": 0.9999805688858032,
+        "start": 41,
+        "end": 54
+       }
+      ]
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9988434314727783
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9987795948982239,
+        "start": 24,
+        "end": 29
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9984632730484009,
+        "start": 54,
+        "end": 59
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9983782768249512,
+        "start": 0,
+        "end": 5
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.6421260833740234
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9996509552001953,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9976863861083984,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.924543023109436
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.9863827228546143
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 18,
+         "end": 23,
+         "confidence": 0.9863827228546143
+        }
+       }
+      ],
+      "located_in": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.9145978093147278
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 18,
+         "end": 23,
+         "confidence": 0.9145978093147278
+        }
+       }
+      ]
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9991580247879028,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9980190992355347,
+        "start": 25,
+        "end": 38
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9971338510513306,
+        "start": 48,
+        "end": 57
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9969584941864014,
+        "start": 18,
+        "end": 23
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9447959661483765
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.5461851954460144
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 18,
+         "end": 23,
+         "confidence": 0.5461851954460144
+        }
+       },
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.582768440246582
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 48,
+         "end": 57,
+         "confidence": 0.582768440246582
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 25,
+         "end": 38,
+         "confidence": 0.5149098038673401
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 18,
+         "end": 23,
+         "confidence": 0.5149098038673401
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 25,
+         "end": 38,
+         "confidence": 0.680861234664917
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 48,
+         "end": 57,
+         "confidence": 0.680861234664917
+        }
+       }
+      ],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "john@email.com",
+        "confidence": 0.9823609590530396,
+        "start": 8,
+        "end": 22
+       }
+      ],
+      "company": [],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9876410365104675
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Alice Johnson",
+        "confidence": 0.9974038004875183,
+        "start": 0,
+        "end": 13
+       },
+       {
+        "text": "Bob Smith",
+        "confidence": 0.9961792230606079,
+        "start": 34,
+        "end": 43
+       },
+       {
+        "text": "Carol White",
+        "confidence": 0.9960551261901855,
+        "start": 61,
+        "end": 72
+       }
+      ],
+      "company": [
+       {
+        "text": "Initech",
+        "confidence": 0.9941277503967285,
+        "start": 82,
+        "end": 89
+       },
+       {
+        "text": "Globex",
+        "confidence": 0.9936296343803406,
+        "start": 53,
+        "end": 59
+       },
+       {
+        "text": "Acme Corp",
+        "confidence": 0.9767181277275085,
+        "start": 23,
+        "end": 32
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9803169965744019
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Alice Johnson",
+         "start": 0,
+         "end": 13,
+         "confidence": 0.6084613800048828
+        },
+        "tail": {
+         "text": "Acme Corp",
+         "start": 23,
+         "end": 32,
+         "confidence": 0.6084613800048828
+        }
+       },
+       {
+        "head": {
+         "text": "Bob Smith",
+         "start": 34,
+         "end": 43,
+         "confidence": 0.5340164303779602
+        },
+        "tail": {
+         "text": "Acme Corp",
+         "start": 23,
+         "end": 32,
+         "confidence": 0.5340164303779602
+        }
+       },
+       {
+        "head": {
+         "text": "Bob Smith",
+         "start": 34,
+         "end": 43,
+         "confidence": 0.5021158456802368
+        },
+        "tail": {
+         "text": "Initech",
+         "start": 82,
+         "end": 89,
+         "confidence": 0.5021158456802368
+        }
+       },
+       {
+        "head": {
+         "text": "Carol White",
+         "start": 61,
+         "end": 72,
+         "confidence": 0.5303146243095398
+        },
+        "tail": {
+         "text": "Initech",
+         "start": 82,
+         "end": 89,
+         "confidence": 0.5303146243095398
+        }
+       }
+      ],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9998849630355835,
+        "start": 0,
+        "end": 8
+       }
+      ],
+      "company": [
+       {
+        "text": "Apple",
+        "confidence": 0.9989355206489563,
+        "start": 21,
+        "end": 26
+       }
+      ],
+      "city": [
+       {
+        "text": "Cupertino",
+        "confidence": 0.9998667240142822,
+        "start": 65,
+        "end": 74
+       }
+      ]
+     },
+     "sentiment": {
+      "label": "positive",
+      "confidence": 0.9978704452514648
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.987203061580658
+        },
+        "tail": {
+         "text": "Apple",
+         "start": 21,
+         "end": 26,
+         "confidence": 0.987203061580658
+        }
+       }
+      ],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Tim Cook",
+        "confidence": 0.9992697834968567,
+        "start": 0,
+        "end": 8
+       },
+       {
+        "text": "Satya Nadella",
+        "confidence": 0.9989513158798218,
+        "start": 22,
+        "end": 35
+       }
+      ],
+      "company": [
+       {
+        "text": "Microsoft",
+        "confidence": 0.9964610934257507,
+        "start": 42,
+        "end": 51
+       },
+       {
+        "text": "Apple",
+        "confidence": 0.9956259727478027,
+        "start": 15,
+        "end": 20
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.7154109477996826
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "Tim Cook",
+         "start": 0,
+         "end": 8,
+         "confidence": 0.5186377167701721
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 42,
+         "end": 51,
+         "confidence": 0.5186377167701721
+        }
+       },
+       {
+        "head": {
+         "text": "Satya Nadella",
+         "start": 22,
+         "end": 35,
+         "confidence": 0.6402730941772461
+        },
+        "tail": {
+         "text": "Microsoft",
+         "start": 42,
+         "end": 51,
+         "confidence": 0.6402730941772461
+        }
+       }
+      ],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "田中太郎は東京のソニーで働いています",
+        "confidence": 0.9917317032814026,
+        "start": 0,
+        "end": 18
+       }
+      ],
+      "company": [],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9670791625976562
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9639490842819214
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "Maria Lopez",
+        "confidence": 0.9975032210350037,
+        "start": 17,
+        "end": 28
+       }
+      ],
+      "company": [],
+      "city": []
+     },
+     "sentiment": {
+      "label": "negative",
+      "confidence": 0.9895436763763428
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [
+       {
+        "text": "John",
+        "confidence": 0.9993749260902405,
+        "start": 26,
+        "end": 30
+       }
+      ],
+      "company": [],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.8944202065467834
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [
+       {
+        "text": "ปตท.",
+        "confidence": 0.9852381348609924,
+        "start": 29,
+        "end": 33
+       }
+      ],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.954269289970398
+     },
+     "relation_extraction": {
+      "works_at": [
+       {
+        "head": {
+         "text": "นายสมชาย ใจด",
+         "start": 0,
+         "end": 12,
+         "confidence": 0.6233615875244141
+        },
+        "tail": {
+         "text": "ปตท.",
+         "start": 29,
+         "end": 33,
+         "confidence": 0.6233615875244141
+        }
+       }
+      ],
+      "located_in": []
+     }
+    },
+    {
+     "entities": {
+      "person": [],
+      "company": [],
+      "city": []
+     },
+     "sentiment": {
+      "label": "neutral",
+      "confidence": 0.9174275398254395
+     },
+     "relation_extraction": {
+      "works_at": [],
+      "located_in": []
+     }
+    }
+   ]
+  }
+ ]
+}
