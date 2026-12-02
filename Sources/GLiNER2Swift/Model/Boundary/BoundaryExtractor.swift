@@ -144,24 +144,32 @@ public final class BoundaryExtractor: Extractor {
         }
     }
 
+    /// Strict loading requires every parameter of every enabled head component.
+    ///
+    /// The head loads by name through `update(parameters:)`, which accepts a partial
+    /// dictionary, so a prefix-per-family check would let a checkpoint that lacks, say,
+    /// `pairScorer.*` through with that module at its random initialization. The parameter
+    /// tree is the list of what must be on disk. The only exceptions are the modules the
+    /// reference builds conditionally, which a checkpoint with the feature off does not
+    /// carry: `nullProjection` (`enable_abstention`), `countHead` (`enable_count_head`),
+    /// `candidateEncoder` (`enable_records`), the relation scorer and the record decoder.
     override func requiredWeightKeys() -> (exact: [String], families: [String]) {
         var required = super.requiredWeightKeys()
-        required.exact += [
-            "boundaryHead.boundaryEncoder.bosState",
-            "boundaryHead.boundaryEncoder.eosState",
-            "boundaryHead.nullProjection.weight",
-        ]
-        required.families += [
-            "boundaryHead.boundaryEncoder.attentionBlocks.",
-            "boundaryHead.boundaryQueryHead.",
-            "boundaryHead.sharedPoolBuilder.",
-            "boundaryHead.sharedPoolScorer.",
-        ]
+
+        var optionalHeadModules: [String] = []
+        if !settings.enableAbstention { optionalHeadModules.append("nullProjection.") }
+        if !settings.enableCountHead { optionalHeadModules.append("countHead.") }
+        if !settings.enableRecords { optionalHeadModules.append("candidateEncoder.") }
+        required.exact += boundaryHead.parameters().flattened()
+            .map(\.0)
+            .filter { key in !optionalHeadModules.contains { key.hasPrefix($0) } }
+            .map { "boundaryHead." + $0 }
+
         if settings.enableRelations {
-            required.families.append("relationScorer.mlp.")
+            required.exact += relationScorer.parameters().flattened().map { "relationScorer." + $0.0 }
         }
         if settings.enableRecords {
-            required.families.append("recordDecoder.")
+            required.exact += recordDecoder.parameters().flattened().map { "recordDecoder." + $0.0 }
         }
         return required
     }

@@ -38,6 +38,52 @@ final class StructureGroupingTests: XCTestCase {
         XCTAssertEqual(order, ["name", "age", "email"])
     }
 
+    /// Record metadata merges with the fields: splitting one record across two builder
+    /// calls must not drop the first call's cardinality, exclusivity, anchor or policy.
+    func testRepeatedRecordStructureMergesRecordMetadata() {
+        let schema = Schema()
+        schema.structure("order", mode: "natural", anchor: "item", occurrencePolicy: "first")
+            .field("customer", dtype: "str")
+            .field("item", dtype: "str", cardinality: "required_one", exclusive: true)
+            .done()
+        schema.structure("order", mode: "natural")
+            .field("price", dtype: "str", cardinality: "optional_one")
+            .done()
+
+        let entry = schema.metadata.recordMetadata["order"]
+        XCTAssertEqual(entry?.mode, "natural")
+        XCTAssertEqual(entry?.anchor, "item", "an explicit anchor survives a call that sets none")
+        XCTAssertEqual(entry?.occurrencePolicy, "first")
+        XCTAssertEqual(entry?.fields["item"], RecordFieldConfig(cardinality: "required_one", exclusive: true))
+        XCTAssertEqual(entry?.fields["price"], RecordFieldConfig(cardinality: "optional_one", exclusive: false))
+
+        // The dictionary form carries the same merged entry.
+        let dict = (schema.build()["record_metadata"] as? [String: Any])?["order"] as? [String: Any]
+        XCTAssertEqual(dict?["anchor"] as? String, "item")
+        XCTAssertEqual(dict?["occurrence_policy"] as? String, "first")
+        XCTAssertEqual(Set((dict?["fields"] as? [String: Any] ?? [:]).keys), ["item", "price"])
+    }
+
+    /// A later call still wins where it says something: a redeclared field, a new anchor,
+    /// and a non-natural mode (which has no anchor).
+    func testLaterRecordStructureCallOverridesWhatItSets() {
+        let schema = Schema()
+        schema.structure("order", mode: "natural", anchor: "item")
+            .field("item", dtype: "str", cardinality: "required_one")
+            .field("price", dtype: "str")
+            .done()
+        schema.structure("order", mode: "natural", anchor: "price")
+            .field("item", dtype: "str", cardinality: "optional_one")
+            .done()
+        XCTAssertEqual(schema.metadata.recordMetadata["order"]?.anchor, "price")
+        XCTAssertEqual(schema.metadata.recordMetadata["order"]?.fields["item"]?.cardinality, "optional_one")
+
+        schema.structure("order", mode: "latent").field("note", dtype: "str").done()
+        XCTAssertEqual(schema.metadata.recordMetadata["order"]?.mode, "latent")
+        XCTAssertNil(schema.metadata.recordMetadata["order"]?.anchor)
+        XCTAssertEqual(schema.metadata.recordMetadata["order"]?.fields["item"]?.cardinality, "optional_one")
+    }
+
     func testMergedStructureProducesOneSchemaBlock() throws {
         let dir = try TestModel.requireTokenizerDirectory()
         let processor = try SchemaTransformer.createFromLocalDirectory(directoryUrl: dir)

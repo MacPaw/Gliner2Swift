@@ -20,7 +20,7 @@
 import Foundation
 
 /// Which decoder architecture a checkpoint uses (`config.json["architecture"]`).
-public enum ModelArchitecture: String, Codable, Sendable {
+public enum ModelArchitecture: String, Codable, Sendable, CaseIterable {
     /// GLiNER2 v1: span enumeration (SpanMarker + CountLSTM). The default when absent.
     case span
     /// GLiNER2.5: boundary scoring with a shared document-level candidate pool.
@@ -232,7 +232,19 @@ public struct ExtractorConfig: Codable, Sendable {
         // First decode the raw JSON to handle optional fields
         let rawConfig = try JSONDecoder().decode(RawConfig.self, from: data)
 
-        let architecture = ModelArchitecture(rawValue: rawConfig.architecture ?? "span") ?? .span
+        // An absent key is a v1 (span) checkpoint. A key this package does not know is not:
+        // building span heads for it would load mismatched weights and predict garbage.
+        let architecture: ModelArchitecture
+        if let rawArchitecture = rawConfig.architecture {
+            guard let parsed = ModelArchitecture(rawValue: rawArchitecture) else {
+                throw GLiNER2Error.invalidConfig(
+                    "unsupported architecture \"\(rawArchitecture)\" (supported: "
+                    + ModelArchitecture.allCases.map(\.rawValue).joined(separator: ", ") + ")")
+            }
+            architecture = parsed
+        } else {
+            architecture = .span
+        }
         var boundaryHead: BoundaryHeadSettings? = nil
         if architecture == .boundary {
             let settings = rawConfig.boundaryHead ?? BoundaryHeadSettings()

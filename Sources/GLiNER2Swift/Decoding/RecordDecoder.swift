@@ -240,6 +240,10 @@ enum RecordGroupDecoder {
                     }
                 }
             }
+            // As in the reference (`if rec.fields: records.append(rec)`): a required field
+            // (`required_one` / `one_or_more`) biases the assignment above against ABSENT,
+            // but a record that still ends up without it is emitted, not dropped. Filtering
+            // here would return fewer records than gliner2 for the same input.
             if !rec.fields.isEmpty { records.append(rec) }
         }
 

@@ -65,8 +65,7 @@ final class BoundaryBatchParityTests: XCTestCase {
             let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
                 .appendingPathComponent("Fixtures/prediction_corpus_boundary/\(size)/batch_corpus.json")
             guard FileManager.default.fileExists(atPath: url.path) else { continue }
-            guard let modelPath = ProcessInfo.processInfo.environment["GLINER25_MODEL_DIR_\(size.uppercased())"]
-                    ?? TestModel.boundaryModelPath(size) else {
+            guard let modelPath = BoundaryPredictionParityTests.modelDirectory(size) else {
                 print("  [skip] no gliner2.5-\(size) model directory")
                 continue
             }

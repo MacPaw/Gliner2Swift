@@ -37,6 +37,61 @@ final class LoaderRobustnessTests: XCTestCase {
         return weights
     }
 
+    // MARK: - Architecture key
+
+    func testAbsentArchitectureIsSpanAndKnownValuesParse() throws {
+        XCTAssertEqual(try ExtractorConfig.load(from: Data("{}".utf8)).architecture, .span)
+        XCTAssertEqual(
+            try ExtractorConfig.load(from: Data(#"{"architecture": "span"}"#.utf8)).architecture, .span)
+        XCTAssertEqual(
+            try ExtractorConfig.load(from: Data(#"{"architecture": "boundary"}"#.utf8)).architecture,
+            .boundary)
+    }
+
+    /// A value this package does not know must not fall back to the span heads.
+    func testUnknownArchitectureIsRejected() {
+        for value in ["boundry", "boundary_v2", "Boundary", ""] {
+            let json = Data(#"{"architecture": "\#(value)"}"#.utf8)
+            XCTAssertThrowsError(try ExtractorConfig.load(from: json), "architecture \"\(value)\"") { error in
+                XCTAssertTrue("\(error)".contains("unsupported architecture"), "\(error)")
+            }
+        }
+    }
+
+    // MARK: - GLiNER2.5 strict load
+
+    /// Strict loading of a boundary checkpoint must notice any head component that is
+    /// missing, not only the four families a prefix check used to cover.
+    func testBoundaryStrictVerifyRequiresEveryHeadComponent() async throws {
+        try TestModel.requireGPU()
+        guard let dir = TestModel.boundaryModelPath("small") else {
+            throw XCTSkip("no gliner2.5-small model directory")
+        }
+        let model = try await GLiNER2.fromPretrained(dir, strict: true)
+        let weights = Extractor.sanitize(weights: try loadArrays(
+            url: URL(fileURLWithPath: dir).appendingPathComponent("model.safetensors")))
+        XCTAssertNoThrow(try model.model.verifyRequiredWeights(weights))
+
+        for component in [
+            "boundaryHead.boundaryProposer.", "boundaryHead.pairScorer.",
+            "boundaryHead.candidateEncoder.", "boundaryHead.countHead.",
+            "boundaryHead.sharedPoolScorer.", "relationScorer.", "recordDecoder.",
+        ] {
+            let removed = weights.filter { !$0.key.hasPrefix(component) }
+            XCTAssertLessThan(removed.count, weights.count, "\(component) not in the checkpoint")
+            XCTAssertThrowsError(try model.model.verifyRequiredWeights(removed), component) { error in
+                XCTAssertTrue("\(error)".contains(component), "error should name \(component): \(error)")
+            }
+        }
+
+        // One tensor out of a component is enough.
+        if let single = weights.keys.filter({ $0.hasPrefix("boundaryHead.pairScorer.") }).sorted().last {
+            var removed = weights
+            removed[single] = nil
+            XCTAssertThrowsError(try model.model.verifyRequiredWeights(removed))
+        }
+    }
+
     func testStrictVerifyPassesOnCompleteKeySet() {
         XCTAssertNoThrow(try Extractor.verifyRequired(completeWeights()))
     }

@@ -45,11 +45,23 @@ final class BoundaryPredictionParityTests: XCTestCase {
             .appendingPathComponent("Fixtures/prediction_corpus_boundary/\(size)/corpus.json")
     }
 
-    private static func modelDirectory(_ size: String) -> String? {
-        if let env = ProcessInfo.processInfo.environment["GLINER25_MODEL_DIR_\(size.uppercased())"] {
-            return env
+    /// The directory to test for a size, or nil when none is available (the size is skipped).
+    ///
+    /// An explicit override that is not a model directory is a failure, not a skip and not
+    /// a fallback: `fromPretrained` would take the string for a Hub repository id and go to
+    /// the network, and silently testing the cached fp32 snapshot instead would report the
+    /// wrong configuration as passing.
+    static func modelDirectory(_ size: String) -> String? {
+        let variable = "GLINER25_MODEL_DIR_\(size.uppercased())"
+        guard let override = ProcessInfo.processInfo.environment[variable] else {
+            return TestModel.boundaryModelPath(size)
         }
-        return TestModel.boundaryModelPath(size)
+        let weights = URL(fileURLWithPath: override).appendingPathComponent("model.safetensors").path
+        guard FileManager.default.fileExists(atPath: weights) else {
+            XCTFail("\(variable)=\(override) is not a model directory (no model.safetensors)")
+            return nil
+        }
+        return override
     }
 
     /// Cases that exercise decoders not yet ported: choice fields (Phase 5) and relations

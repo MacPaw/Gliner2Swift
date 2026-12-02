@@ -1897,13 +1897,24 @@ public class StructureBuilder {
 
         // Record metadata (Python `_store_record_metadata`): natural mode defaults its
         // anchor to the first declared field.
+        //
+        // A second `structure(name, mode:)` for the same parent merges into the first, like
+        // its fields above: earlier fields keep their cardinality / exclusivity, and an
+        // explicit anchor or occurrence policy survives a later call that does not set one.
+        // (gliner2 2.0 replaces the whole entry here while still merging the fields, which
+        // silently drops the first call's constraints.)
         if let mode {
-            var entry = RecordMetadata(mode: mode, anchor: nil, occurrencePolicy: occurrencePolicy)
+            let previous = schema.metadata.recordMetadata[name]
+            var entry = RecordMetadata(
+                mode: mode, anchor: nil,
+                occurrencePolicy: occurrencePolicy ?? previous?.occurrencePolicy)
             if mode == "natural" {
-                entry.anchor = anchor ?? order.first
+                entry.anchor = anchor ?? previous?.anchor ?? order.first
             }
-            entry.fields = fieldRecords
+            entry.fields = (previous?.fields ?? [:]).merging(fieldRecords) { _, new in new }
             schema.metadata.recordMetadata[name] = entry
+            let fieldRecords = entry.fields
+            let occurrencePolicy = entry.occurrencePolicy
             var recordDict: [String: Any] = ["mode": mode]
             if let anchor = entry.anchor { recordDict["anchor"] = anchor }
             if let occurrencePolicy { recordDict["occurrence_policy"] = occurrencePolicy }

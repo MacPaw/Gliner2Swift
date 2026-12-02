@@ -419,11 +419,28 @@ final class BoundaryFixtureTests: XCTestCase {
 
     // MARK: - Tests
 
+    /// The expected tensors live in `<case>.safetensors` next to each JSON sidecar. Those
+    /// files are generated, not checked in (`*.safetensors` is gitignored), so a checkout
+    /// without them skips the stage comparison instead of failing every assertion.
     func testStagesMatchPython() async throws {
         let model = try await loadModel()
+        var withoutTensors: [String] = []
+        var checked = 0
         for name in try standardCases() {
             let fixture = try loadFixture(name)
+            guard !fixture.tensors.isEmpty else {
+                withoutTensors.append(name)
+                continue
+            }
             try checkStages(fixture, model: model)
+            checked += 1
+        }
+        if !withoutTensors.isEmpty {
+            print("  [skip] no tensor fixture for: \(withoutTensors.joined(separator: ", "))")
+        }
+        if checked == 0 {
+            throw XCTSkip("no <case>.safetensors tensor fixtures; generate them with "
+                          + "scripts/generate_boundary_fixtures.py")
         }
     }
 
