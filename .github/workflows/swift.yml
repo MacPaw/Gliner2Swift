@@ -36,11 +36,16 @@ jobs:
       - name: Resolve dependencies
         run: swift package resolve
 
-      - name: Build
-        run: swift build
-
-      - name: Test
-        run: swift test --parallel
+      # SwiftPM's CLI does not compile MLX's Metal shaders, so `swift test` aborts on
+      # "Failed to load the default metallib"; xcodebuild builds the metallib.
+      - name: Build & Test
+        run: |
+          xcodebuild test \
+            -scheme GLiNER2Swift \
+            -destination 'platform=macOS' \
+            -skipPackagePluginValidation \
+            -derivedDataPath .build/derivedData \
+            CODE_SIGNING_ALLOWED=NO
 
   ios:
     name: iOS Build
