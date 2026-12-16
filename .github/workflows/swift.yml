@@ -17,13 +17,13 @@ jobs:
     runs-on: macos-15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Swift version
         run: swift --version
 
       - name: Cache SwiftPM
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             .build
@@ -36,18 +36,23 @@ jobs:
       - name: Resolve dependencies
         run: swift package resolve
 
-      - name: Build
-        run: swift build
-
-      - name: Test
-        run: swift test --parallel
+      # SwiftPM's CLI does not compile MLX's Metal shaders, so `swift test` aborts on
+      # "Failed to load the default metallib"; xcodebuild builds the metallib.
+      - name: Build & Test
+        run: |
+          xcodebuild test \
+            -scheme GLiNER2Swift \
+            -destination 'platform=macOS' \
+            -skipPackagePluginValidation \
+            -derivedDataPath .build/derivedData \
+            CODE_SIGNING_ALLOWED=NO
 
   ios:
     name: iOS Build
     runs-on: macos-15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Build for iOS Simulator
         run: |

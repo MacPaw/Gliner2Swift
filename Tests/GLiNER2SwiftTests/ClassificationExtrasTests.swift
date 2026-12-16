@@ -35,7 +35,8 @@ final class ClassificationExtrasTests: XCTestCase {
     func testPromptSerialization() throws {
         let schema = Schema().classification(task: "sentiment", labels: labels,
                                              prompt: "how does the reviewer feel")
-        XCTAssertEqual(try classificationTokens(schema), [
+        let tokens = try classificationTokens(schema)
+        XCTAssertEqual(tokens, [
             "(", "[P]", "sentiment: how does the reviewer feel",
             "(", "[L]", "positive", "[L]", "negative", "[L]", "neutral", ")", ")",
         ])
@@ -45,7 +46,8 @@ final class ClassificationExtrasTests: XCTestCase {
         let schema = Schema().classification(
             task: "sentiment", labels: labels,
             labelDescriptions: ["positive": "good vibes", "negative": "bad vibes"])
-        XCTAssertEqual(try classificationTokens(schema), [
+        let tokens = try classificationTokens(schema)
+        XCTAssertEqual(tokens, [
             "(", "[P]",
             "sentiment [DESCRIPTION] positive: good vibes [DESCRIPTION] negative: bad vibes",
             "(", "[L]", "positive", "[L]", "negative", "[L]", "neutral", ")", ")",
@@ -56,7 +58,8 @@ final class ClassificationExtrasTests: XCTestCase {
         let schema = Schema().classification(
             task: "sentiment", labels: labels,
             examples: [("great film", "positive"), ("awful", "negative")])
-        XCTAssertEqual(try classificationTokens(schema), [
+        let tokens = try classificationTokens(schema)
+        XCTAssertEqual(tokens, [
             "(", "[P]",
             "sentiment [EXAMPLE] great film [OUTPUT] positive [EXAMPLE] awful [OUTPUT] negative",
             "(", "[L]", "positive", "[L]", "negative", "[L]", "neutral", ")", ")",
@@ -68,7 +71,8 @@ final class ClassificationExtrasTests: XCTestCase {
             task: "sentiment", labels: labels, prompt: "tone",
             labelDescriptions: ["positive": "good", "neutral": "meh"],
             examples: [("loved it", "positive")])
-        XCTAssertEqual(try classificationTokens(schema), [
+        let tokens = try classificationTokens(schema)
+        XCTAssertEqual(tokens, [
             "(", "[P]",
             "sentiment: tone [DESCRIPTION] positive: good [DESCRIPTION] neutral: meh "
                 + "[EXAMPLE] loved it [OUTPUT] positive",
