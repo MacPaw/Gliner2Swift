@@ -91,6 +91,8 @@ if let entities = result["entities"] as? [String: [Any]] {
 | Model | Architecture | Parameters | HuggingFace ID |
 |-------|--------------|------------|----------------|
 | GLiNER2 base | span | 205M | `fastino/gliner2-base-v1` |
+| GLiNER2 large | span | 486M | `fastino/gliner2-large-v1` |
+| GLiNER2 multilingual | span | 307M | `fastino/gliner2-multi-v1` |
 | GLiNER2.5 small | boundary | 74M | `fastino/gliner2.5-small-v1` |
 | GLiNER2.5 base | boundary | 194M | `fastino/gliner2.5-base-v1` |
 | GLiNER2.5 multilingual | boundary | 287M | `fastino/gliner2.5-multi-v1` |
@@ -101,7 +103,9 @@ decode entities, classifications, JSON structures (legacy single-instance and re
 `Schema.structure(name, mode: "natural" | "latent" | "anchorless")`, which `extractJson`
 uses by default on a 2.5 checkpoint), choice fields and relations with prediction parity
 against `gliner2` 2.0.0 (`BoundaryPredictionParityTests`, 70 / 69 / 70 cases for small /
-base / multi).
+base / multi). The GLiNER2 rows have the same kind of gate against the v1 Python runtime:
+`PredictionParityTests` for base (58 cases) and `SpanVariantPredictionParityTests` for
+large / multi (57 / 60 cases, `gliner2` 1.2.4).
 
 ## API Reference
 
@@ -189,8 +193,9 @@ GLiNER2Swift is a direct port of the Python GLiNER2 implementation, achieving nu
 - **Encoder**: DeBERTa v3 with disentangled attention (shared by both architectures)
 - GLiNER2 (span):
   - **Span Marker**: MLP-based span representation
-  - **Count LSTM**: For predicting entity counts
-  - **Downscaled Transformer**: For schema embedding
+  - **Count embedding**: count-aware label projections, in the variant the checkpoint's
+    `counting_layer` names — GRU + Downscaled Transformer (`count_lstm_v2`, base) or
+    GRU + MLP projector (`count_lstm`, large / multilingual)
 - GLiNER2.5 (boundary, `Sources/GLiNER2Swift/Model/Boundary/`):
   - **Boundary encoder**: one state per word boundary, windowed self-attention + SwiGLU
   - **Query head**: start / end / inside marginals per query
@@ -238,9 +243,9 @@ This is an active port of the [Python GLiNER2](https://github.com/fastino-ai/gli
 - **PyTorch `.bin` checkpoints** - Only safetensors weights are loadable (MLX cannot read pickle)
 - **GLiNER2.5 extras** - entity attributes (`AttributeGroup`), the constrained `Classifier`
   and the `JointIE` facade are not ported (pure post-processing over the same heads)
-- **GLiNER2 v1 variants** - `gliner2-large-v1` and `gliner2-multi-v1` need the `count_lstm`
-  counting layer, which is not wired on the span path yet (the encoder shape is read from
-  `encoder_config/config.json` already)
+- **`count_lstm_moe` counting layer** - the mixture-of-experts variant of the v1 counting
+  layer is not ported (`gliner2-base-v1`, `-large-v1` and `-multi-v1` do not use it); such
+  a checkpoint is rejected at load instead of running on another variant's weights
 
 Contributions and PRs are welcome!
 

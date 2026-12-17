@@ -174,6 +174,13 @@ public class Extractor: Module {
         return (exact, ["classifier.layers."])
     }
 
+    /// Throw when the checkpoint's head weights belong to a different variant of a head
+    /// than the one this model was built with. Unlike `verifyRequiredWeights` this runs on
+    /// every load, strict or not: the mismatch cannot produce anything but noise.
+    ///
+    /// The base has no variants; `SpanExtractor` checks the counting layer.
+    func verifyHeadVariant(_ weights: [String: MLXArray]) throws {}
+
     /// Throw if the checkpoint is missing any critical key for this architecture.
     func verifyRequiredWeights(_ weights: [String: MLXArray]) throws {
         let required = requiredWeightKeys()
@@ -234,7 +241,7 @@ public class Extractor: Module {
 /// - Span representation: SpanMarkerV0
 /// - Classifier: MLP for classification tasks
 /// - Count prediction: MLP for count prediction
-/// - Count embedding: CountLSTMv2 for structure extraction
+/// - Count embedding: CountLSTM or CountLSTMv2, per `config.countingLayer`
 public final class SpanExtractor: Extractor {
     /// Maximum span width
     public let maxWidth: Int
@@ -245,8 +252,9 @@ public final class SpanExtractor: Extractor {
     /// Count prediction layer: hidden → 2*hidden → 20
     public let countPred: Sequential
 
-    /// Count embedding module (CountLSTMv2 for gliner2-base-v1)
-    public let countEmbed: CountLSTMv2
+    /// Count embedding module, the variant `config.countingLayer` names: `CountLSTMv2` for
+    /// gliner2-base-v1, `CountLSTM` for gliner2-large-v1 and gliner2-multi-v1.
+    public let countEmbed: any CountEmbedding
 
     /// Initialize Extractor from configuration
     ///
@@ -273,11 +281,18 @@ public final class SpanExtractor: Extractor {
             addLayerNorm: false
         )
 
-        // Initialize count embedding
-        self.countEmbed = CountLSTMv2(
-            hiddenSize: hiddenSize,
-            maxCount: config.maxCount
-        )
+        // Initialize count embedding: the variant the checkpoint was trained with.
+        switch config.countingLayer {
+        case .countLSTM:
+            self.countEmbed = CountLSTM(hiddenSize: hiddenSize, maxCount: config.maxCount)
+        case .countLSTMv2:
+            self.countEmbed = CountLSTMv2(hiddenSize: hiddenSize, maxCount: config.maxCount)
+        case .countLSTMMoE:
+            // `ExtractorConfig.load` rejects such a checkpoint, so this is only reachable
+            // from a hand-built config. There is no variant to substitute: any other one
+            // would run on random weights.
+            preconditionFailure("counting_layer \"count_lstm_moe\" is not supported")
+        }
         super.init(config: config)
     }
 
@@ -403,9 +418,37 @@ public final class SpanExtractor: Extractor {
             "spanRep.spanRepLayer.projectEnd.",
             "spanRep.spanRepLayer.outProject.",
             "countPred.layers.",
-            "countEmbed.transformer.",
         ]
+        if let family = Self.countEmbedFamily(of: config.countingLayer) {
+            required.families.append(family)
+        }
         return required
+    }
+
+    /// Converted-key prefix of the weights only that counting-layer variant has (the GRU
+    /// and the positional embedding are common to all of them).
+    static func countEmbedFamily(of layer: ExtractorConfig.CountingLayerType) -> String? {
+        switch layer {
+        case .countLSTM: return "countEmbed.projector."
+        case .countLSTMv2: return "countEmbed.transformer."
+        case .countLSTMMoE: return nil
+        }
+    }
+
+    /// A checkpoint whose counting-layer weights are those of another variant than the one
+    /// `config.countingLayer` built: `config.json` and `model.safetensors` disagree (or the
+    /// config omits `counting_layer` and the default does not match the weights).
+    override func verifyHeadVariant(_ weights: [String: MLXArray]) throws {
+        guard let own = Self.countEmbedFamily(of: config.countingLayer),
+              !weights.keys.contains(where: { $0.hasPrefix(own) }) else { return }
+        for other in ExtractorConfig.CountingLayerType.allCases where other != config.countingLayer {
+            guard let family = Self.countEmbedFamily(of: other),
+                  weights.keys.contains(where: { $0.hasPrefix(family) }) else { continue }
+            throw GLiNER2Error.weightLoadingFailed(
+                "the checkpoint carries \(other.rawValue) weights (\(family)*) but the model was "
+                + "built with counting_layer \"\(config.countingLayer.rawValue)\"; set "
+                + "\"counting_layer\": \"\(other.rawValue)\" in config.json")
+        }
     }
 }
 
@@ -574,6 +617,8 @@ extension Extractor {
         ("count_embed.transformer.transformer.layers", "countEmbed.transformer.transformerLayers"),
         ("count_embed.transformer.in_projector", "countEmbed.transformer.inProjector"),
         ("count_embed.transformer.out_projector", "countEmbed.transformer.outProjector"),
+        // CountLSTM (count_lstm) projector MLP; the slot numbers (.0 / .2) are kept
+        ("count_embed.projector", "countEmbed.projector"),
         // GRU keys (full terminal keys, no suffix)
         ("count_embed.gru.weight_ih_l0", "countEmbed.gru.weightIH"),
         ("count_embed.gru.weight_hh_l0", "countEmbed.gru.weightHH"),
@@ -674,6 +719,7 @@ extension Extractor {
     public func loadWeights(from url: URL, dtype: DTypePolicy = .auto, strict: Bool = false) throws {
         let rawWeights = try loadArrays(url: url)
         let sanitized = Extractor.sanitize(weights: rawWeights)
+        try verifyHeadVariant(sanitized)
         if strict { try verifyRequiredWeights(sanitized) }
 
         // A pre-quantized checkpoint carries packed weights, detectable by `.scales` keys.
@@ -709,6 +755,7 @@ extension Extractor {
         // Load model weights
         let rawModelWeights = try loadArrays(url: modelWeightsUrl)
         let modelWeights = dtype.apply(to: Extractor.sanitize(weights: rawModelWeights))
+        try verifyHeadVariant(modelWeights)
         loadModelWeights(modelWeights)
 
         // Load encoder weights
@@ -748,6 +795,7 @@ extension Extractor {
 
         // 4. Sanitize and load (reuses existing code path)
         let weights = Extractor.sanitize(weights: rawWeights)
+        try verifyHeadVariant(weights)
         encoder.loadWeights(weights, prefix: "encoder")
         loadModelWeights(weights)
         rebuildCompiledEncoder()

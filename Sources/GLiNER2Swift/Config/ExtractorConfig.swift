@@ -109,10 +109,17 @@ public struct ExtractorConfig: Codable, Sendable {
         }
     }
 
-    public enum CountingLayerType: String, Codable, Sendable {
+    public enum CountingLayerType: String, Codable, Sendable, CaseIterable {
+        /// GRU + MLP projector (`gliner2-large-v1`, `gliner2-multi-v1`).
         case countLSTM = "count_lstm"
+        /// GRU + DownscaledTransformer (`gliner2-base-v1`).
         case countLSTMv2 = "count_lstm_v2"
+        /// GRU + mixture-of-experts projector. Not ported: `ExtractorConfig.load` rejects a
+        /// span checkpoint that asks for it.
         case countLSTMMoE = "count_lstm_moe"
+
+        /// Whether this package implements the variant.
+        public var isSupported: Bool { self != .countLSTMMoE }
     }
 
     public enum TokenPoolingType: String, Codable, Sendable {
@@ -252,10 +259,26 @@ public struct ExtractorConfig: Codable, Sendable {
             boundaryHead = settings
         }
 
+        // The counting layer only exists on the span path; a boundary checkpoint has none,
+        // so whatever its config says there is ignored (as Python does). On the span path
+        // a value that is unknown or not ported must not fall back to another variant:
+        // that variant's weights are not in the checkpoint, so it would keep its random
+        // initialization and every span score would be noise.
+        var countingLayer = CountingLayerType.countLSTMv2
+        if architecture == .span, let rawCountingLayer = rawConfig.countingLayer {
+            guard let parsed = CountingLayerType(rawValue: rawCountingLayer), parsed.isSupported else {
+                throw GLiNER2Error.invalidConfig(
+                    "unsupported counting_layer \"\(rawCountingLayer)\" (supported: "
+                    + CountingLayerType.allCases.filter(\.isSupported).map(\.rawValue)
+                        .joined(separator: ", ") + ")")
+            }
+            countingLayer = parsed
+        }
+
         return ExtractorConfig(
             modelName: rawConfig.modelName ?? "microsoft/deberta-v3-base",
             maxWidth: rawConfig.maxWidth ?? 8,
-            countingLayer: CountingLayerType(rawValue: rawConfig.countingLayer ?? "count_lstm_v2") ?? .countLSTMv2,
+            countingLayer: countingLayer,
             tokenPooling: TokenPoolingType(rawValue: rawConfig.tokenPooling ?? "first") ?? .first,
             hiddenSize: rawConfig.hiddenSize ?? 768,
             vocabSize: rawConfig.vocabSize ?? 128011,

@@ -20,6 +20,34 @@
 import MLX
 import MLXNN
 
+// MARK: - CountEmbedding
+
+/// The count-aware label projection of a v1 (span) checkpoint: turns the field embeddings
+/// into one projection per predicted instance, which the span scores are an einsum against.
+///
+/// A checkpoint is trained with exactly one variant, named by `counting_layer` in its
+/// `config.json`: `count_lstm` (`CountLSTM`, GRU + MLP projector — `gliner2-large-v1`,
+/// `gliner2-multi-v1`) or `count_lstm_v2` (`CountLSTMv2`, GRU + DownscaledTransformer —
+/// `gliner2-base-v1`). The two share the GRU and the positional embedding but not the
+/// output stage, so building the wrong one leaves that stage at its random initialization
+/// and every span score is noise. `SpanExtractor` picks the variant from the config.
+public protocol CountEmbedding: Module {
+    /// Positional embedding for count indices
+    var posEmbedding: Embedding { get }
+
+    /// GRU layer
+    var gru: GRU { get }
+
+    /// - Parameters:
+    ///   - pcEmb: Field embeddings [M, hiddenSize]
+    ///   - goldCountVal: Number of count steps
+    /// - Returns: Count-aware structure embeddings [goldCountVal, M, hiddenSize]
+    func callAsFunction(_ pcEmb: MLXArray, goldCountVal: Int) -> MLXArray
+
+    /// Load weights from a dictionary of converted (camelCase) keys under `prefix`.
+    func loadWeights(_ weights: [String: MLXArray], prefix: String)
+}
+
 // MARK: - CountLSTM (Basic Version)
 
 /// Basic CountLSTM using GRU with MLP projector.
@@ -30,7 +58,7 @@ import MLXNN
 ///   h0 = pc_emb.unsqueeze(0)  # (1, M, D)
 ///   output, _ = gru(pos_seq, h0)  # (L, M, D)
 ///   return projector(cat([output, pc_emb.expand], dim=-1))  # (L, M, D)
-public class CountLSTM: Module {
+public class CountLSTM: Module, CountEmbedding {
     public let hiddenSize: Int
     public let maxCount: Int
 
@@ -113,7 +141,7 @@ public class CountLSTM: Module {
 ///   output, _ = gru(pos_seq, h0)           # (L, M, D)
 ///   pc_broadcast = pc_emb.unsqueeze(0).expand_as(output)
 ///   return transformer(output + pc_broadcast)  # ← ADDITION here!
-public class CountLSTMv2: Module {
+public class CountLSTMv2: Module, CountEmbedding {
     public let hiddenSize: Int
     public let maxCount: Int
 
@@ -185,7 +213,17 @@ public class CountLSTMv2: Module {
 
 extension CountLSTM {
     /// Load weights from a dictionary (SafeTensors format)
-    /// Note: CountLSTM (basic) is not used by gliner2-base-v1, which uses CountLSTMv2
+    ///
+    /// Used by `gliner2-large-v1` and `gliner2-multi-v1` (`counting_layer: count_lstm`).
+    ///
+    /// Converted weight structure (camelCase):
+    /// - countEmbed.posEmbedding.weight: [20, D]
+    /// - countEmbed.gru.{weightIH,weightHH,biasIH,biasHH}
+    /// - countEmbed.projector.0.{weight,bias}: Linear(2*D, 4*D)
+    /// - countEmbed.projector.2.{weight,bias}: Linear(4*D, D)
+    ///
+    /// The projector keeps PyTorch's `Sequential` slot numbers (0 and 2, the ReLU is slot
+    /// 1), like `countEmbed.transformer.outProjector` does.
     public func loadWeights(_ weights: [String: MLXArray], prefix: String) {
         // Load positional embedding (camelCase)
         loadEmbeddingFromDict(posEmbedding, weights: weights, prefix: "\(prefix).posEmbedding")
