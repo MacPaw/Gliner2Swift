@@ -1,0 +1,3377 @@
+{
+  "model": "fastino/gliner2-multi-v1",
+  "architecture": "span",
+  "generator": "scripts/generate_prediction_corpus.py",
+  "note": "Python ground truth. Swift must reproduce `expected` exactly for text/start/end/label; confidences within the tier-C tolerance.",
+  "cases": [
+    {
+      "name": "ner_basic",
+      "text": "Tim Cook is the CEO of Apple.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999884366989136,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999622106552124,
+              "start": 23,
+              "end": 28
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999884366989136,
+          "margin": 0.4999884366989136
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999622106552124,
+          "margin": 0.4999622106552124
+        }
+      ]
+    },
+    {
+      "name": "ner_many_labels",
+      "text": "Dr. Jane Smith met Barack Obama in Berlin on Tuesday to discuss Tesla and Google.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location",
+          "date",
+          "title",
+          "organization",
+          "product",
+          "event"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Barack Obama",
+              "confidence": 0.9965171813964844,
+              "start": 19,
+              "end": 31
+            },
+            {
+              "text": "Jane Smith",
+              "confidence": 0.9839710593223572,
+              "start": 4,
+              "end": 14
+            }
+          ],
+          "company": [
+            {
+              "text": "Tesla",
+              "confidence": 0.9993682503700256,
+              "start": 64,
+              "end": 69
+            },
+            {
+              "text": "Google",
+              "confidence": 0.9991441965103149,
+              "start": 74,
+              "end": 80
+            }
+          ],
+          "location": [
+            {
+              "text": "Berlin",
+              "confidence": 0.9999281167984009,
+              "start": 35,
+              "end": 41
+            }
+          ],
+          "date": [
+            {
+              "text": "Tuesday",
+              "confidence": 0.9998475313186646,
+              "start": 45,
+              "end": 52
+            }
+          ],
+          "title": [
+            {
+              "text": "Dr.",
+              "confidence": 0.9411941170692444,
+              "start": 0,
+              "end": 3
+            }
+          ],
+          "organization": [],
+          "product": [],
+          "event": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9965171813964844,
+          "margin": 0.4965171813964844
+        },
+        {
+          "path": "entities.person[1]",
+          "confidence": 0.9839710593223572,
+          "margin": 0.4839710593223572
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9993682503700256,
+          "margin": 0.49936825037002563
+        },
+        {
+          "path": "entities.company[1]",
+          "confidence": 0.9991441965103149,
+          "margin": 0.49914419651031494
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9999281167984009,
+          "margin": 0.4999281167984009
+        },
+        {
+          "path": "entities.date[0]",
+          "confidence": 0.9998475313186646,
+          "margin": 0.49984753131866455
+        },
+        {
+          "path": "entities.title[0]",
+          "confidence": 0.9411941170692444,
+          "margin": 0.4411941170692444
+        }
+      ]
+    },
+    {
+      "name": "ner_no_match",
+      "text": "The weather is quite pleasant today.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [],
+          "company": []
+        }
+      },
+      "margins": []
+    },
+    {
+      "name": "ner_repeated_mention",
+      "text": "Apple released a phone. Apple also released a laptop. Apple is busy.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "company"
+        ]
+      },
+      "tags": [
+        "dedup"
+      ],
+      "expected": {
+        "entities": {
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999969005584717,
+              "start": 24,
+              "end": 29
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999969005584717,
+          "margin": 0.4999969005584717
+        }
+      ]
+    },
+    {
+      "name": "ner_threshold_030",
+      "text": "Tim Cook is the CEO of Apple.",
+      "threshold": 0.3,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999799728393555,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999294281005859,
+              "start": 23,
+              "end": 28
+            }
+          ],
+          "location": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999799728393555,
+          "margin": 0.6999799728393554
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999294281005859,
+          "margin": 0.6999294281005859
+        }
+      ]
+    },
+    {
+      "name": "ner_threshold_070",
+      "text": "Tim Cook is the CEO of Apple.",
+      "threshold": 0.7,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999799728393555,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999294281005859,
+              "start": 23,
+              "end": 28
+            }
+          ],
+          "location": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999799728393555,
+          "margin": 0.2999799728393555
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999294281005859,
+          "margin": 0.299929428100586
+        }
+      ]
+    },
+    {
+      "name": "ner_descriptions_unordered",
+      "text": "Tim Cook visited Berlin with Satya Nadella.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": {
+          "person": "a human being",
+          "company": "a business organisation",
+          "location": "a geographic place"
+        },
+        "entity_order": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "entity_order"
+      ],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9997226595878601,
+              "start": 0,
+              "end": 8
+            },
+            {
+              "text": "Satya Nadella",
+              "confidence": 0.9985332489013672,
+              "start": 29,
+              "end": 42
+            }
+          ],
+          "company": [],
+          "location": [
+            {
+              "text": "Berlin",
+              "confidence": 0.9997871518135071,
+              "start": 17,
+              "end": 23
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9997226595878601,
+          "margin": 0.4997226595878601
+        },
+        {
+          "path": "entities.person[1]",
+          "confidence": 0.9985332489013672,
+          "margin": 0.4985332489013672
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9997871518135071,
+          "margin": 0.4997871518135071
+        }
+      ]
+    },
+    {
+      "name": "ner_long_text",
+      "text": "The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. The quarterly review meeting was held in San Francisco on March 15, where Tim Cook and Satya Nadella discussed a joint venture between Apple and Microsoft. ",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Satya Nadella",
+              "confidence": 0.9999997615814209,
+              "start": 1023,
+              "end": 1036
+            },
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999996423721313,
+              "start": 230,
+              "end": 238
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999997615814209,
+              "start": 1383,
+              "end": 1388
+            },
+            {
+              "text": "Microsoft",
+              "confidence": 0.9999920129776001,
+              "start": 1237,
+              "end": 1246
+            }
+          ],
+          "location": [
+            {
+              "text": "San Francisco",
+              "confidence": 0.9999910593032837,
+              "start": 1757,
+              "end": 1770
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999997615814209,
+          "margin": 0.4999997615814209
+        },
+        {
+          "path": "entities.person[1]",
+          "confidence": 0.9999996423721313,
+          "margin": 0.49999964237213135
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999997615814209,
+          "margin": 0.4999997615814209
+        },
+        {
+          "path": "entities.company[1]",
+          "confidence": 0.9999920129776001,
+          "margin": 0.4999920129776001
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9999910593032837,
+          "margin": 0.4999910593032837
+        }
+      ]
+    },
+    {
+      "name": "ner_empty_text",
+      "text": "",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": []
+        }
+      },
+      "margins": []
+    },
+    {
+      "name": "ner_punctuation_only",
+      "text": "!!! ???",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": []
+        }
+      },
+      "margins": []
+    },
+    {
+      "name": "nonascii_nfd_accents",
+      "text": "Zoé Dupont works at Café René in Montréal.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Zoé Dupont",
+              "confidence": 0.9999732971191406,
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "company": [
+            {
+              "text": "Café René",
+              "confidence": 0.9926082491874695,
+              "start": 21,
+              "end": 32
+            }
+          ],
+          "location": [
+            {
+              "text": "Montréal",
+              "confidence": 0.9995038509368896,
+              "start": 36,
+              "end": 45
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999732971191406,
+          "margin": 0.4999732971191406
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9926082491874695,
+          "margin": 0.4926082491874695
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9995038509368896,
+          "margin": 0.49950385093688965
+        }
+      ]
+    },
+    {
+      "name": "nonascii_precomposed",
+      "text": "Zoé Dupont works at Café René in Montréal.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Zoé Dupont",
+              "confidence": 0.9999785423278809,
+              "start": 0,
+              "end": 10
+            }
+          ],
+          "company": [
+            {
+              "text": "Café René",
+              "confidence": 0.9948307871818542,
+              "start": 20,
+              "end": 29
+            }
+          ],
+          "location": [
+            {
+              "text": "Montréal",
+              "confidence": 0.9998220801353455,
+              "start": 33,
+              "end": 41
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999785423278809,
+          "margin": 0.49997854232788086
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9948307871818542,
+          "margin": 0.49483078718185425
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9998220801353455,
+          "margin": 0.49982208013534546
+        }
+      ]
+    },
+    {
+      "name": "nonascii_ligature",
+      "text": "The oﬃce of Grifﬁn Ltd is in Shefﬁeld.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "company": [
+            {
+              "text": "Grifﬁn Ltd",
+              "confidence": 0.997533917427063,
+              "start": 12,
+              "end": 22
+            }
+          ],
+          "location": [
+            {
+              "text": "Shefﬁeld",
+              "confidence": 0.9371646642684937,
+              "start": 29,
+              "end": 37
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.997533917427063,
+          "margin": 0.497533917427063
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9371646642684937,
+          "margin": 0.43716466426849365
+        }
+      ]
+    },
+    {
+      "name": "nonascii_fullwidth",
+      "text": "ＡＢＣ Corp hired Ｊｏｈｎ Ｓｍｉｔｈ in Ｔｏｋｙｏ.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "person": [],
+          "company": [
+            {
+              "text": "Corp",
+              "confidence": 0.6030720472335815,
+              "start": 4,
+              "end": 8
+            }
+          ],
+          "location": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.6030720472335815,
+          "margin": 0.10307204723358154
+        }
+      ]
+    },
+    {
+      "name": "nonascii_micro_sign",
+      "text": "The µm sensor from Micron measures 5 μm precisely.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "company",
+          "product"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "company": [
+            {
+              "text": "Micron",
+              "confidence": 0.9979709982872009,
+              "start": 19,
+              "end": 25
+            }
+          ],
+          "product": [
+            {
+              "text": "µm sensor",
+              "confidence": 0.7191341519355774,
+              "start": 4,
+              "end": 13
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9979709982872009,
+          "margin": 0.4979709982872009
+        },
+        {
+          "path": "entities.product[0]",
+          "confidence": 0.7191341519355774,
+          "margin": 0.2191341519355774
+        }
+      ]
+    },
+    {
+      "name": "nonascii_cjk",
+      "text": "田中太郎は東京のソニーで働いています。",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "田中太郎は東京のソニーで働いています",
+              "confidence": 0.991885781288147,
+              "start": 0,
+              "end": 18
+            }
+          ],
+          "company": [],
+          "location": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.991885781288147,
+          "margin": 0.491885781288147
+        }
+      ]
+    },
+    {
+      "name": "nonascii_nbsp_zwsp",
+      "text": "Tim Cook joined Apple​Inc in Cupertino.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999803304672241,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple​Inc",
+              "confidence": 0.9961666464805603,
+              "start": 16,
+              "end": 25
+            }
+          ],
+          "location": [
+            {
+              "text": "Cupertino",
+              "confidence": 0.9999185800552368,
+              "start": 29,
+              "end": 38
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999803304672241,
+          "margin": 0.4999803304672241
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9961666464805603,
+          "margin": 0.4961666464805603
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9999185800552368,
+          "margin": 0.4999185800552368
+        }
+      ]
+    },
+    {
+      "name": "nonascii_cyrillic",
+      "text": "Иван Петров работает в Яндекс в Москве.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [
+        "non_ascii"
+      ],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Иван Петров",
+              "confidence": 0.9999366998672485,
+              "start": 0,
+              "end": 11
+            }
+          ],
+          "company": [
+            {
+              "text": "Яндекс",
+              "confidence": 0.9998688697814941,
+              "start": 23,
+              "end": 29
+            }
+          ],
+          "location": [
+            {
+              "text": "Москве",
+              "confidence": 0.9995822310447693,
+              "start": 32,
+              "end": 38
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999366998672485,
+          "margin": 0.49993669986724854
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9998688697814941,
+          "margin": 0.49986886978149414
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9995822310447693,
+          "margin": 0.4995822310447693
+        }
+      ]
+    },
+    {
+      "name": "cls_single_positive",
+      "text": "I love this product! It's amazing.",
+      "threshold": 0.5,
+      "schema": {
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative"
+          ]
+        }
+      },
+      "tags": [],
+      "expected": {
+        "sentiment": {
+          "label": "positive",
+          "confidence": 1.0
+        }
+      },
+      "margins": [
+        {
+          "path": "sentiment",
+          "confidence": 1.0,
+          "margin": 0.5
+        }
+      ]
+    },
+    {
+      "name": "cls_single_negative",
+      "text": "This is terrible and broke immediately.",
+      "threshold": 0.5,
+      "schema": {
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative",
+            "neutral"
+          ]
+        }
+      },
+      "tags": [],
+      "expected": {
+        "sentiment": {
+          "label": "negative",
+          "confidence": 0.9999990463256836
+        }
+      },
+      "margins": [
+        {
+          "path": "sentiment",
+          "confidence": 0.9999990463256836,
+          "margin": 0.4999990463256836
+        }
+      ]
+    },
+    {
+      "name": "cls_multi_label",
+      "text": "The team scored a goal while the new phone launched at the tech expo.",
+      "threshold": 0.5,
+      "schema": {
+        "classification": {
+          "task": "topic",
+          "labels": [
+            "sports",
+            "technology",
+            "politics",
+            "food"
+          ],
+          "multi_label": true
+        }
+      },
+      "tags": [],
+      "expected": {
+        "topic": [
+          {
+            "label": "technology",
+            "confidence": 0.9672015905380249
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "topic[0]",
+          "confidence": 0.9672015905380249,
+          "margin": 0.4672015905380249
+        }
+      ]
+    },
+    {
+      "name": "cls_multi_all_below",
+      "text": "asdf qwer zxcv.",
+      "threshold": 0.5,
+      "schema": {
+        "classification": {
+          "task": "topic",
+          "labels": [
+            "sports",
+            "technology",
+            "politics"
+          ],
+          "multi_label": true,
+          "cls_threshold": 0.99
+        }
+      },
+      "tags": [],
+      "expected": {
+        "topic": [
+          {
+            "label": "technology",
+            "confidence": 0.5023816823959351
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "topic[0]",
+          "confidence": 0.5023816823959351,
+          "margin": 0.0023816823959350586
+        }
+      ]
+    },
+    {
+      "name": "cls_ambiguous",
+      "text": "It was fine, I guess. Not great, not awful.",
+      "threshold": 0.5,
+      "schema": {
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative",
+            "neutral"
+          ]
+        }
+      },
+      "tags": [],
+      "expected": {
+        "sentiment": {
+          "label": "neutral",
+          "confidence": 0.9433682560920715
+        }
+      },
+      "margins": [
+        {
+          "path": "sentiment",
+          "confidence": 0.9433682560920715,
+          "margin": 0.44336825609207153
+        }
+      ]
+    },
+    {
+      "name": "cls_custom_threshold",
+      "text": "Absolutely fantastic experience.",
+      "threshold": 0.5,
+      "schema": {
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative"
+          ],
+          "cls_threshold": 0.9
+        }
+      },
+      "tags": [],
+      "expected": {
+        "sentiment": {
+          "label": "positive",
+          "confidence": 0.9999997615814209
+        }
+      },
+      "margins": [
+        {
+          "path": "sentiment",
+          "confidence": 0.9999997615814209,
+          "margin": 0.4999997615814209
+        }
+      ]
+    },
+    {
+      "name": "struct_contact",
+      "text": "Contact john@email.com or call 555-1234.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email"
+              },
+              {
+                "name": "phone"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "contact": [
+          {
+            "email": [
+              {
+                "text": "john@email.com",
+                "confidence": 0.9999439716339111,
+                "start": 8,
+                "end": 22
+              }
+            ],
+            "phone": [
+              {
+                "text": "555-1234",
+                "confidence": 0.9999572038650513,
+                "start": 31,
+                "end": 39
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999439716339111,
+          "margin": 0.49994397163391113
+        },
+        {
+          "path": "contact[0].phone[0]",
+          "confidence": 0.9999572038650513,
+          "margin": 0.49995720386505127
+        }
+      ]
+    },
+    {
+      "name": "struct_dtype_str",
+      "text": "Contact john@email.com or call 555-1234.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email",
+                "dtype": "str"
+              },
+              {
+                "name": "phone",
+                "dtype": "str"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "field_dtype"
+      ],
+      "expected": {
+        "contact": [
+          {
+            "email": {
+              "text": "john@email.com",
+              "confidence": 0.9999439716339111,
+              "start": 8,
+              "end": 22
+            },
+            "phone": {
+              "text": "555-1234",
+              "confidence": 0.9999572038650513,
+              "start": 31,
+              "end": 39
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].email",
+          "confidence": 0.9999439716339111,
+          "margin": 0.49994397163391113
+        },
+        {
+          "path": "contact[0].phone",
+          "confidence": 0.9999572038650513,
+          "margin": 0.49995720386505127
+        }
+      ]
+    },
+    {
+      "name": "struct_dtype_str_first_not_max",
+      "text": "Alice met Bob and then Carol and afterwards Dave joined them.",
+      "threshold": 0.3,
+      "schema": {
+        "structures": [
+          {
+            "name": "meeting",
+            "fields": [
+              {
+                "name": "person",
+                "dtype": "str"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "field_dtype"
+      ],
+      "expected": {
+        "meeting": [
+          {
+            "person": {
+              "text": "Alice",
+              "confidence": 0.9902061820030212,
+              "start": 0,
+              "end": 5
+            }
+          },
+          {
+            "person": {
+              "text": "Bob",
+              "confidence": 0.49501287937164307,
+              "start": 10,
+              "end": 13
+            }
+          },
+          {
+            "person": {
+              "text": "Carol",
+              "confidence": 0.39415067434310913,
+              "start": 23,
+              "end": 28
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "meeting[0].person",
+          "confidence": 0.9902061820030212,
+          "margin": 0.6902061820030212
+        },
+        {
+          "path": "meeting[1].person",
+          "confidence": 0.49501287937164307,
+          "margin": 0.19501287937164308
+        },
+        {
+          "path": "meeting[2].person",
+          "confidence": 0.39415067434310913,
+          "margin": 0.09415067434310914
+        }
+      ]
+    },
+    {
+      "name": "struct_multi_instance",
+      "text": "Alice Johnson works at Acme Corp. Bob Smith works at Globex. Carol White works at Initech.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "employment",
+            "fields": [
+              {
+                "name": "employee"
+              },
+              {
+                "name": "employer"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "employment": [
+          {
+            "employee": [
+              {
+                "text": "Alice Johnson",
+                "confidence": 0.9999949932098389,
+                "start": 0,
+                "end": 13
+              }
+            ],
+            "employer": [
+              {
+                "text": "Acme Corp",
+                "confidence": 0.9977807402610779,
+                "start": 23,
+                "end": 32
+              }
+            ]
+          },
+          {
+            "employee": [
+              {
+                "text": "Bob Smith",
+                "confidence": 0.9998562335968018,
+                "start": 34,
+                "end": 43
+              }
+            ],
+            "employer": [
+              {
+                "text": "Globex",
+                "confidence": 0.9999575614929199,
+                "start": 53,
+                "end": 59
+              }
+            ]
+          },
+          {
+            "employee": [
+              {
+                "text": "Carol White",
+                "confidence": 0.9999948740005493,
+                "start": 61,
+                "end": 72
+              }
+            ],
+            "employer": [
+              {
+                "text": "Initech",
+                "confidence": 0.9999934434890747,
+                "start": 82,
+                "end": 89
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "employment[0].employee[0]",
+          "confidence": 0.9999949932098389,
+          "margin": 0.49999499320983887
+        },
+        {
+          "path": "employment[0].employer[0]",
+          "confidence": 0.9977807402610779,
+          "margin": 0.4977807402610779
+        },
+        {
+          "path": "employment[1].employee[0]",
+          "confidence": 0.9998562335968018,
+          "margin": 0.49985623359680176
+        },
+        {
+          "path": "employment[1].employer[0]",
+          "confidence": 0.9999575614929199,
+          "margin": 0.4999575614929199
+        },
+        {
+          "path": "employment[2].employee[0]",
+          "confidence": 0.9999948740005493,
+          "margin": 0.4999948740005493
+        },
+        {
+          "path": "employment[2].employer[0]",
+          "confidence": 0.9999934434890747,
+          "margin": 0.4999934434890747
+        }
+      ]
+    },
+    {
+      "name": "struct_descriptions",
+      "text": "The summit runs March 15 in Berlin.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "event",
+            "fields": [
+              {
+                "name": "date",
+                "description": "when it happens"
+              },
+              {
+                "name": "place",
+                "description": "where it happens"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "event": [
+          {
+            "date": [
+              {
+                "text": "March 15",
+                "confidence": 0.9999935626983643,
+                "start": 16,
+                "end": 24
+              }
+            ],
+            "place": [
+              {
+                "text": "Berlin",
+                "confidence": 0.999843955039978,
+                "start": 28,
+                "end": 34
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "event[0].date[0]",
+          "confidence": 0.9999935626983643,
+          "margin": 0.49999356269836426
+        },
+        {
+          "path": "event[0].place[0]",
+          "confidence": 0.999843955039978,
+          "margin": 0.499843955039978
+        }
+      ]
+    },
+    {
+      "name": "struct_field_threshold",
+      "text": "Contact john@email.com or call 555-1234.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email",
+                "threshold": 0.9
+              },
+              {
+                "name": "phone",
+                "threshold": 0.1
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "field_threshold"
+      ],
+      "expected": {
+        "contact": [
+          {
+            "email": [
+              {
+                "text": "john@email.com",
+                "confidence": 0.9999439716339111,
+                "start": 8,
+                "end": 22
+              }
+            ],
+            "phone": [
+              {
+                "text": "555-1234",
+                "confidence": 0.9999572038650513,
+                "start": 31,
+                "end": 39
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999439716339111,
+          "margin": 0.49994397163391113
+        },
+        {
+          "path": "contact[0].phone[0]",
+          "confidence": 0.9999572038650513,
+          "margin": 0.49995720386505127
+        }
+      ]
+    },
+    {
+      "name": "struct_all_below_threshold",
+      "text": "Nothing relevant appears in this sentence at all.",
+      "threshold": 0.99,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email"
+              },
+              {
+                "name": "phone"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "contact": {}
+      },
+      "margins": []
+    },
+    {
+      "name": "choices_basic",
+      "text": "The laptop arrived damaged and I want a refund.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "ticket",
+            "fields": [
+              {
+                "name": "item"
+              },
+              {
+                "name": "issue",
+                "dtype": "str",
+                "choices": [
+                  "damaged",
+                  "missing",
+                  "late"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "choices"
+      ],
+      "expected": {
+        "ticket": [
+          {
+            "item": [
+              {
+                "text": "laptop",
+                "confidence": 0.9996194839477539,
+                "start": 4,
+                "end": 10
+              }
+            ],
+            "issue": {
+              "text": "damaged",
+              "confidence": 0.9999873638153076
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "ticket[0].item[0]",
+          "confidence": 0.9996194839477539,
+          "margin": 0.4996194839477539
+        },
+        {
+          "path": "ticket[0].issue",
+          "confidence": 0.9999873638153076,
+          "margin": 0.4999873638153076
+        }
+      ]
+    },
+    {
+      "name": "choices_list_dtype",
+      "text": "The laptop arrived damaged and late.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "ticket",
+            "fields": [
+              {
+                "name": "issue",
+                "dtype": "list",
+                "choices": [
+                  "damaged",
+                  "missing",
+                  "late"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "choices"
+      ],
+      "expected": {
+        "ticket": [
+          {
+            "issue": [
+              {
+                "text": "damaged",
+                "confidence": 0.9987413287162781
+              }
+            ]
+          },
+          {
+            "issue": [
+              {
+                "text": "late",
+                "confidence": 0.9901767373085022
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "ticket[0].issue[0]",
+          "confidence": 0.9987413287162781,
+          "margin": 0.4987413287162781
+        },
+        {
+          "path": "ticket[1].issue[0]",
+          "confidence": 0.9901767373085022,
+          "margin": 0.4901767373085022
+        }
+      ]
+    },
+    {
+      "name": "choices_overlapping_labels",
+      "text": "This product is absolutely wonderful in every way.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "review",
+            "fields": [
+              {
+                "name": "rating",
+                "dtype": "str",
+                "choices": [
+                  "very positive",
+                  "positive",
+                  "negative"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "choices"
+      ],
+      "expected": {
+        "review": [
+          {
+            "rating": {
+              "text": "very positive",
+              "confidence": 0.9992462396621704
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "review[0].rating",
+          "confidence": 0.9992462396621704,
+          "margin": 0.4992462396621704
+        }
+      ]
+    },
+    {
+      "name": "choices_multiword",
+      "text": "Please ship it with next day air to the Berlin office.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "order",
+            "fields": [
+              {
+                "name": "shipping",
+                "dtype": "str",
+                "choices": [
+                  "next day air",
+                  "ground",
+                  "two day"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "choices"
+      ],
+      "expected": {
+        "order": [
+          {
+            "shipping": {
+              "text": "next day air",
+              "confidence": 0.9999995231628418
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "order[0].shipping",
+          "confidence": 0.9999995231628418,
+          "margin": 0.4999995231628418
+        }
+      ]
+    },
+    {
+      "name": "choices_below_threshold_keeps_null",
+      "text": "Completely unrelated sentence about gardening.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "ticket",
+            "fields": [
+              {
+                "name": "issue",
+                "dtype": "str",
+                "choices": [
+                  "damaged",
+                  "missing",
+                  "late"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "choices"
+      ],
+      "expected": {
+        "ticket": [
+          {
+            "issue": {
+              "text": "missing",
+              "confidence": 0.5713172554969788
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "ticket[0].issue",
+          "confidence": 0.5713172554969788,
+          "margin": 0.07131725549697876
+        }
+      ]
+    },
+    {
+      "name": "choices_with_span_field_kept",
+      "text": "The laptop arrived damaged.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "ticket",
+            "fields": [
+              {
+                "name": "item"
+              },
+              {
+                "name": "issue",
+                "dtype": "str",
+                "choices": [
+                  "shattered",
+                  "vanished"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "choices"
+      ],
+      "expected": {
+        "ticket": [
+          {
+            "item": [
+              {
+                "text": "laptop",
+                "confidence": 0.9989522695541382,
+                "start": 4,
+                "end": 10
+              }
+            ],
+            "issue": {
+              "text": "shattered",
+              "confidence": 0.9270234107971191
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "ticket[0].item[0]",
+          "confidence": 0.9989522695541382,
+          "margin": 0.4989522695541382
+        },
+        {
+          "path": "ticket[0].issue",
+          "confidence": 0.9270234107971191,
+          "margin": 0.42702341079711914
+        }
+      ]
+    },
+    {
+      "name": "rel_basic",
+      "text": "Tim Cook works at Apple.",
+      "threshold": 0.5,
+      "schema": {
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "relation_extraction": {
+          "works_at": [
+            {
+              "head": {
+                "text": "Tim Cook",
+                "confidence": 0.9999922513961792,
+                "start": 0,
+                "end": 8
+              },
+              "tail": {
+                "text": "Apple",
+                "confidence": 0.9999246597290039,
+                "start": 18,
+                "end": 23
+              }
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "relation_extraction.works_at[0].head",
+          "confidence": 0.9999922513961792,
+          "margin": 0.4999922513961792
+        },
+        {
+          "path": "relation_extraction.works_at[0].tail",
+          "confidence": 0.9999246597290039,
+          "margin": 0.4999246597290039
+        }
+      ]
+    },
+    {
+      "name": "rel_multi_instance",
+      "text": "Tim Cook works at Apple. Satya Nadella works at Microsoft.",
+      "threshold": 0.5,
+      "schema": {
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "relation_extraction": {
+          "works_at": [
+            {
+              "head": {
+                "text": "Tim Cook",
+                "confidence": 0.9999481439590454,
+                "start": 0,
+                "end": 8
+              },
+              "tail": {
+                "text": "Apple",
+                "confidence": 0.9999037981033325,
+                "start": 18,
+                "end": 23
+              }
+            },
+            {
+              "head": {
+                "text": "Satya Nadella",
+                "confidence": 0.9971370697021484,
+                "start": 25,
+                "end": 38
+              },
+              "tail": {
+                "text": "Microsoft",
+                "confidence": 0.993803858757019,
+                "start": 48,
+                "end": 57
+              }
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "relation_extraction.works_at[0].head",
+          "confidence": 0.9999481439590454,
+          "margin": 0.4999481439590454
+        },
+        {
+          "path": "relation_extraction.works_at[0].tail",
+          "confidence": 0.9999037981033325,
+          "margin": 0.4999037981033325
+        },
+        {
+          "path": "relation_extraction.works_at[1].head",
+          "confidence": 0.9971370697021484,
+          "margin": 0.49713706970214844
+        },
+        {
+          "path": "relation_extraction.works_at[1].tail",
+          "confidence": 0.993803858757019,
+          "margin": 0.49380385875701904
+        }
+      ]
+    },
+    {
+      "name": "rel_no_match",
+      "text": "The sky is blue today.",
+      "threshold": 0.5,
+      "schema": {
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "relation_extraction": {
+          "works_at": []
+        }
+      },
+      "margins": []
+    },
+    {
+      "name": "rel_head_without_tail",
+      "text": "Tim Cook is a person.",
+      "threshold": 0.8,
+      "schema": {
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "relation_extraction": {
+          "works_at": []
+        }
+      },
+      "margins": []
+    },
+    {
+      "name": "combined_all_tasks",
+      "text": "Tim Cook, the CEO of Apple, announced a fantastic new product in Cupertino on March 15. Contact press@apple.com for details.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location",
+          "date"
+        ],
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative"
+          ]
+        },
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "contact": [
+          {
+            "email": [
+              {
+                "text": "press@apple.com",
+                "confidence": 0.9999997615814209,
+                "start": 96,
+                "end": 111
+              }
+            ]
+          }
+        ],
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999889135360718,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999547004699707,
+              "start": 21,
+              "end": 26
+            }
+          ],
+          "location": [
+            {
+              "text": "Cupertino",
+              "confidence": 0.999768078327179,
+              "start": 65,
+              "end": 74
+            }
+          ],
+          "date": [
+            {
+              "text": "March 15",
+              "confidence": 0.9999732971191406,
+              "start": 78,
+              "end": 86
+            }
+          ]
+        },
+        "sentiment": {
+          "label": "positive",
+          "confidence": 1.0
+        },
+        "relation_extraction": {
+          "works_at": [
+            {
+              "head": {
+                "text": "Tim Cook",
+                "confidence": 0.9999887943267822,
+                "start": 0,
+                "end": 8
+              },
+              "tail": {
+                "text": "Apple",
+                "confidence": 0.9999746084213257,
+                "start": 21,
+                "end": 26
+              }
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999997615814209,
+          "margin": 0.4999997615814209
+        },
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999889135360718,
+          "margin": 0.4999889135360718
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999547004699707,
+          "margin": 0.4999547004699707
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.999768078327179,
+          "margin": 0.49976807832717896
+        },
+        {
+          "path": "entities.date[0]",
+          "confidence": 0.9999732971191406,
+          "margin": 0.4999732971191406
+        },
+        {
+          "path": "sentiment",
+          "confidence": 1.0,
+          "margin": 0.5
+        },
+        {
+          "path": "relation_extraction.works_at[0].head",
+          "confidence": 0.9999887943267822,
+          "margin": 0.4999887943267822
+        },
+        {
+          "path": "relation_extraction.works_at[0].tail",
+          "confidence": 0.9999746084213257,
+          "margin": 0.4999746084213257
+        }
+      ]
+    },
+    {
+      "name": "combined_entities_and_classification",
+      "text": "Apple's new phone is disappointing and overpriced.",
+      "threshold": 0.5,
+      "schema": {
+        "entities": [
+          "company",
+          "product"
+        ],
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative"
+          ]
+        }
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999740123748779,
+              "start": 0,
+              "end": 5
+            }
+          ],
+          "product": [
+            {
+              "text": "phone",
+              "confidence": 0.8071910738945007,
+              "start": 12,
+              "end": 17
+            }
+          ]
+        },
+        "sentiment": {
+          "label": "negative",
+          "confidence": 1.0
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999740123748779,
+          "margin": 0.49997401237487793
+        },
+        {
+          "path": "entities.product[0]",
+          "confidence": 0.8071910738945007,
+          "margin": 0.30719107389450073
+        },
+        {
+          "path": "sentiment",
+          "confidence": 1.0,
+          "margin": 0.5
+        }
+      ]
+    },
+    {
+      "name": "combined_two_structures",
+      "text": "Alice Johnson (alice@acme.com) attended the Berlin summit on May 2.",
+      "threshold": 0.5,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "name"
+              },
+              {
+                "name": "email"
+              }
+            ]
+          },
+          {
+            "name": "event",
+            "fields": [
+              {
+                "name": "place"
+              },
+              {
+                "name": "date"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "contact": [
+          {
+            "name": [
+              {
+                "text": "Alice Johnson",
+                "confidence": 0.99994957447052,
+                "start": 0,
+                "end": 13
+              }
+            ],
+            "email": [
+              {
+                "text": "alice@acme.com",
+                "confidence": 0.9999971389770508,
+                "start": 15,
+                "end": 29
+              }
+            ]
+          }
+        ],
+        "event": [
+          {
+            "place": [
+              {
+                "text": "Berlin",
+                "confidence": 0.9871553182601929,
+                "start": 44,
+                "end": 50
+              }
+            ],
+            "date": [
+              {
+                "text": "May 2",
+                "confidence": 0.9999562501907349,
+                "start": 61,
+                "end": 66
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].name[0]",
+          "confidence": 0.99994957447052,
+          "margin": 0.49994957447052
+        },
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999971389770508,
+          "margin": 0.4999971389770508
+        },
+        {
+          "path": "event[0].place[0]",
+          "confidence": 0.9871553182601929,
+          "margin": 0.48715531826019287
+        },
+        {
+          "path": "event[0].date[0]",
+          "confidence": 0.9999562501907349,
+          "margin": 0.49995625019073486
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_ner_basic",
+      "text": "Tim Cook is the CEO of Apple.",
+      "threshold": 0.989962,
+      "schema": {
+        "entities": [
+          "person",
+          "company"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999884366989136,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999622106552124,
+              "start": 23,
+              "end": 28
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999884366989136,
+          "margin": 0.010026436698913566
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999622106552124,
+          "margin": 0.010000210655212394
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_ner_many_labels",
+      "text": "Dr. Jane Smith met Barack Obama in Berlin on Tuesday to discuss Tesla and Google.",
+      "threshold": 0.931194,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location",
+          "date",
+          "title",
+          "organization",
+          "product",
+          "event"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Barack Obama",
+              "confidence": 0.9965171813964844,
+              "start": 19,
+              "end": 31
+            },
+            {
+              "text": "Jane Smith",
+              "confidence": 0.9839710593223572,
+              "start": 4,
+              "end": 14
+            }
+          ],
+          "company": [
+            {
+              "text": "Tesla",
+              "confidence": 0.9993682503700256,
+              "start": 64,
+              "end": 69
+            },
+            {
+              "text": "Google",
+              "confidence": 0.9991441965103149,
+              "start": 74,
+              "end": 80
+            }
+          ],
+          "location": [
+            {
+              "text": "Berlin",
+              "confidence": 0.9999281167984009,
+              "start": 35,
+              "end": 41
+            }
+          ],
+          "date": [
+            {
+              "text": "Tuesday",
+              "confidence": 0.9998475313186646,
+              "start": 45,
+              "end": 52
+            }
+          ],
+          "title": [
+            {
+              "text": "Dr.",
+              "confidence": 0.9411941170692444,
+              "start": 0,
+              "end": 3
+            }
+          ],
+          "organization": [],
+          "product": [],
+          "event": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9965171813964844,
+          "margin": 0.06532318139648441
+        },
+        {
+          "path": "entities.person[1]",
+          "confidence": 0.9839710593223572,
+          "margin": 0.05277705932235721
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9993682503700256,
+          "margin": 0.06817425037002567
+        },
+        {
+          "path": "entities.company[1]",
+          "confidence": 0.9991441965103149,
+          "margin": 0.06795019651031498
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9999281167984009,
+          "margin": 0.06873411679840091
+        },
+        {
+          "path": "entities.date[0]",
+          "confidence": 0.9998475313186646,
+          "margin": 0.06865353131866458
+        },
+        {
+          "path": "entities.title[0]",
+          "confidence": 0.9411941170692444,
+          "margin": 0.010000117069244419
+        }
+      ]
+    },
+    {
+      "name": "borderline_reject_ner_many_labels",
+      "text": "Dr. Jane Smith met Barack Obama in Berlin on Tuesday to discuss Tesla and Google.",
+      "threshold": 0.951194,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location",
+          "date",
+          "title",
+          "organization",
+          "product",
+          "event"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Barack Obama",
+              "confidence": 0.9965171813964844,
+              "start": 19,
+              "end": 31
+            },
+            {
+              "text": "Jane Smith",
+              "confidence": 0.9839710593223572,
+              "start": 4,
+              "end": 14
+            }
+          ],
+          "company": [
+            {
+              "text": "Tesla",
+              "confidence": 0.9993682503700256,
+              "start": 64,
+              "end": 69
+            },
+            {
+              "text": "Google",
+              "confidence": 0.9991441965103149,
+              "start": 74,
+              "end": 80
+            }
+          ],
+          "location": [
+            {
+              "text": "Berlin",
+              "confidence": 0.9999281167984009,
+              "start": 35,
+              "end": 41
+            }
+          ],
+          "date": [
+            {
+              "text": "Tuesday",
+              "confidence": 0.9998475313186646,
+              "start": 45,
+              "end": 52
+            }
+          ],
+          "title": [],
+          "organization": [],
+          "product": [],
+          "event": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9965171813964844,
+          "margin": 0.04532318139648439
+        },
+        {
+          "path": "entities.person[1]",
+          "confidence": 0.9839710593223572,
+          "margin": 0.032777059322357194
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9993682503700256,
+          "margin": 0.04817425037002565
+        },
+        {
+          "path": "entities.company[1]",
+          "confidence": 0.9991441965103149,
+          "margin": 0.04795019651031496
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.9999281167984009,
+          "margin": 0.048734116798400895
+        },
+        {
+          "path": "entities.date[0]",
+          "confidence": 0.9998475313186646,
+          "margin": 0.04865353131866457
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_ner_threshold_030",
+      "text": "Tim Cook is the CEO of Apple.",
+      "threshold": 0.989929,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999799728393555,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999294281005859,
+              "start": 23,
+              "end": 28
+            }
+          ],
+          "location": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999799728393555,
+          "margin": 0.010050972839355521
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999294281005859,
+          "margin": 0.01000042810058599
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_ner_threshold_070",
+      "text": "Tim Cook is the CEO of Apple.",
+      "threshold": 0.989929,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location"
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999799728393555,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999294281005859,
+              "start": 23,
+              "end": 28
+            }
+          ],
+          "location": []
+        }
+      },
+      "margins": [
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999799728393555,
+          "margin": 0.010050972839355521
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999294281005859,
+          "margin": 0.01000042810058599
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_cls_single_positive",
+      "text": "I love this product! It's amazing.",
+      "threshold": 0.99,
+      "schema": {
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative"
+          ]
+        }
+      },
+      "tags": [],
+      "expected": {
+        "sentiment": {
+          "label": "positive",
+          "confidence": 1.0
+        }
+      },
+      "margins": [
+        {
+          "path": "sentiment",
+          "confidence": 1.0,
+          "margin": 0.010000000000000009
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_cls_multi_label",
+      "text": "The team scored a goal while the new phone launched at the tech expo.",
+      "threshold": 0.957202,
+      "schema": {
+        "classification": {
+          "task": "topic",
+          "labels": [
+            "sports",
+            "technology",
+            "politics",
+            "food"
+          ],
+          "multi_label": true
+        }
+      },
+      "tags": [],
+      "expected": {
+        "topic": [
+          {
+            "label": "technology",
+            "confidence": 0.9672015905380249
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "topic[0]",
+          "confidence": 0.9672015905380249,
+          "margin": 0.009999590538024905
+        }
+      ]
+    },
+    {
+      "name": "borderline_reject_cls_multi_label",
+      "text": "The team scored a goal while the new phone launched at the tech expo.",
+      "threshold": 0.977202,
+      "schema": {
+        "classification": {
+          "task": "topic",
+          "labels": [
+            "sports",
+            "technology",
+            "politics",
+            "food"
+          ],
+          "multi_label": true
+        }
+      },
+      "tags": [],
+      "expected": {
+        "topic": [
+          {
+            "label": "technology",
+            "confidence": 0.9672015905380249
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "topic[0]",
+          "confidence": 0.9672015905380249,
+          "margin": 0.010000409461975113
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_struct_contact",
+      "text": "Contact john@email.com or call 555-1234.",
+      "threshold": 0.989944,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email"
+              },
+              {
+                "name": "phone"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "contact": [
+          {
+            "email": [
+              {
+                "text": "john@email.com",
+                "confidence": 0.9999439716339111,
+                "start": 8,
+                "end": 22
+              }
+            ],
+            "phone": [
+              {
+                "text": "555-1234",
+                "confidence": 0.9999572038650513,
+                "start": 31,
+                "end": 39
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999439716339111,
+          "margin": 0.009999971633911087
+        },
+        {
+          "path": "contact[0].phone[0]",
+          "confidence": 0.9999572038650513,
+          "margin": 0.010013203865051223
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_struct_dtype_str_first_not_max",
+      "text": "Alice met Bob and then Carol and afterwards Dave joined them.",
+      "threshold": 0.384151,
+      "schema": {
+        "structures": [
+          {
+            "name": "meeting",
+            "fields": [
+              {
+                "name": "person",
+                "dtype": "str"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "field_dtype"
+      ],
+      "expected": {
+        "meeting": [
+          {
+            "person": {
+              "text": "Alice",
+              "confidence": 0.9902061820030212,
+              "start": 0,
+              "end": 5
+            }
+          },
+          {
+            "person": {
+              "text": "Bob",
+              "confidence": 0.49501287937164307,
+              "start": 10,
+              "end": 13
+            }
+          },
+          {
+            "person": {
+              "text": "Carol",
+              "confidence": 0.39415067434310913,
+              "start": 23,
+              "end": 28
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "meeting[0].person",
+          "confidence": 0.9902061820030212,
+          "margin": 0.6060551820030212
+        },
+        {
+          "path": "meeting[1].person",
+          "confidence": 0.49501287937164307,
+          "margin": 0.11086187937164305
+        },
+        {
+          "path": "meeting[2].person",
+          "confidence": 0.39415067434310913,
+          "margin": 0.00999967434310911
+        }
+      ]
+    },
+    {
+      "name": "borderline_reject_struct_dtype_str_first_not_max",
+      "text": "Alice met Bob and then Carol and afterwards Dave joined them.",
+      "threshold": 0.404151,
+      "schema": {
+        "structures": [
+          {
+            "name": "meeting",
+            "fields": [
+              {
+                "name": "person",
+                "dtype": "str"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "field_dtype"
+      ],
+      "expected": {
+        "meeting": [
+          {
+            "person": {
+              "text": "Alice",
+              "confidence": 0.9902061820030212,
+              "start": 0,
+              "end": 5
+            }
+          },
+          {
+            "person": {
+              "text": "Bob",
+              "confidence": 0.49501287937164307,
+              "start": 10,
+              "end": 13
+            }
+          },
+          {
+            "person": {
+              "text": "Dave",
+              "confidence": 0.7635200619697571,
+              "start": 44,
+              "end": 48
+            }
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "meeting[0].person",
+          "confidence": 0.9902061820030212,
+          "margin": 0.5860551820030213
+        },
+        {
+          "path": "meeting[1].person",
+          "confidence": 0.49501287937164307,
+          "margin": 0.09086187937164308
+        },
+        {
+          "path": "meeting[2].person",
+          "confidence": 0.7635200619697571,
+          "margin": 0.3593690619697571
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_struct_multi_instance",
+      "text": "Alice Johnson works at Acme Corp. Bob Smith works at Globex. Carol White works at Initech.",
+      "threshold": 0.987781,
+      "schema": {
+        "structures": [
+          {
+            "name": "employment",
+            "fields": [
+              {
+                "name": "employee"
+              },
+              {
+                "name": "employer"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "employment": [
+          {
+            "employee": [
+              {
+                "text": "Alice Johnson",
+                "confidence": 0.9999949932098389,
+                "start": 0,
+                "end": 13
+              }
+            ],
+            "employer": [
+              {
+                "text": "Acme Corp",
+                "confidence": 0.9977807402610779,
+                "start": 23,
+                "end": 32
+              }
+            ]
+          },
+          {
+            "employee": [
+              {
+                "text": "Bob Smith",
+                "confidence": 0.9998562335968018,
+                "start": 34,
+                "end": 43
+              }
+            ],
+            "employer": [
+              {
+                "text": "Globex",
+                "confidence": 0.9999575614929199,
+                "start": 53,
+                "end": 59
+              }
+            ]
+          },
+          {
+            "employee": [
+              {
+                "text": "Carol White",
+                "confidence": 0.9999948740005493,
+                "start": 61,
+                "end": 72
+              }
+            ],
+            "employer": [
+              {
+                "text": "Initech",
+                "confidence": 0.9999934434890747,
+                "start": 82,
+                "end": 89
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "employment[0].employee[0]",
+          "confidence": 0.9999949932098389,
+          "margin": 0.012213993209838847
+        },
+        {
+          "path": "employment[0].employer[0]",
+          "confidence": 0.9977807402610779,
+          "margin": 0.00999974026107786
+        },
+        {
+          "path": "employment[1].employee[0]",
+          "confidence": 0.9998562335968018,
+          "margin": 0.012075233596801738
+        },
+        {
+          "path": "employment[1].employer[0]",
+          "confidence": 0.9999575614929199,
+          "margin": 0.012176561492919902
+        },
+        {
+          "path": "employment[2].employee[0]",
+          "confidence": 0.9999948740005493,
+          "margin": 0.012213874000549296
+        },
+        {
+          "path": "employment[2].employer[0]",
+          "confidence": 0.9999934434890747,
+          "margin": 0.012212443489074687
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_rel_basic",
+      "text": "Tim Cook works at Apple.",
+      "threshold": 0.989925,
+      "schema": {
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "relation_extraction": {
+          "works_at": [
+            {
+              "head": {
+                "text": "Tim Cook",
+                "confidence": 0.9999922513961792,
+                "start": 0,
+                "end": 8
+              },
+              "tail": {
+                "text": "Apple",
+                "confidence": 0.9999246597290039,
+                "start": 18,
+                "end": 23
+              }
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "relation_extraction.works_at[0].head",
+          "confidence": 0.9999922513961792,
+          "margin": 0.010067251396179144
+        },
+        {
+          "path": "relation_extraction.works_at[0].tail",
+          "confidence": 0.9999246597290039,
+          "margin": 0.009999659729003851
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_combined_all_tasks",
+      "text": "Tim Cook, the CEO of Apple, announced a fantastic new product in Cupertino on March 15. Contact press@apple.com for details.",
+      "threshold": 0.989768,
+      "schema": {
+        "entities": [
+          "person",
+          "company",
+          "location",
+          "date"
+        ],
+        "classification": {
+          "task": "sentiment",
+          "labels": [
+            "positive",
+            "negative"
+          ]
+        },
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "email"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          "works_at"
+        ]
+      },
+      "tags": [
+        "relation_grouping"
+      ],
+      "expected": {
+        "contact": [
+          {
+            "email": [
+              {
+                "text": "press@apple.com",
+                "confidence": 0.9999997615814209,
+                "start": 96,
+                "end": 111
+              }
+            ]
+          }
+        ],
+        "entities": {
+          "person": [
+            {
+              "text": "Tim Cook",
+              "confidence": 0.9999889135360718,
+              "start": 0,
+              "end": 8
+            }
+          ],
+          "company": [
+            {
+              "text": "Apple",
+              "confidence": 0.9999547004699707,
+              "start": 21,
+              "end": 26
+            }
+          ],
+          "location": [
+            {
+              "text": "Cupertino",
+              "confidence": 0.999768078327179,
+              "start": 65,
+              "end": 74
+            }
+          ],
+          "date": [
+            {
+              "text": "March 15",
+              "confidence": 0.9999732971191406,
+              "start": 78,
+              "end": 86
+            }
+          ]
+        },
+        "sentiment": {
+          "label": "positive",
+          "confidence": 1.0
+        },
+        "relation_extraction": {
+          "works_at": [
+            {
+              "head": {
+                "text": "Tim Cook",
+                "confidence": 0.9999887943267822,
+                "start": 0,
+                "end": 8
+              },
+              "tail": {
+                "text": "Apple",
+                "confidence": 0.9999746084213257,
+                "start": 21,
+                "end": 26
+              }
+            }
+          ]
+        }
+      },
+      "margins": [
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999997615814209,
+          "margin": 0.010231761581420917
+        },
+        {
+          "path": "entities.person[0]",
+          "confidence": 0.9999889135360718,
+          "margin": 0.010220913536071796
+        },
+        {
+          "path": "entities.company[0]",
+          "confidence": 0.9999547004699707,
+          "margin": 0.010186700469970722
+        },
+        {
+          "path": "entities.location[0]",
+          "confidence": 0.999768078327179,
+          "margin": 0.010000078327178974
+        },
+        {
+          "path": "entities.date[0]",
+          "confidence": 0.9999732971191406,
+          "margin": 0.010205297119140644
+        },
+        {
+          "path": "sentiment",
+          "confidence": 1.0,
+          "margin": 0.010232000000000019
+        },
+        {
+          "path": "relation_extraction.works_at[0].head",
+          "confidence": 0.9999887943267822,
+          "margin": 0.010220794326782245
+        },
+        {
+          "path": "relation_extraction.works_at[0].tail",
+          "confidence": 0.9999746084213257,
+          "margin": 0.010206608421325702
+        }
+      ]
+    },
+    {
+      "name": "borderline_accept_combined_two_structures",
+      "text": "Alice Johnson (alice@acme.com) attended the Berlin summit on May 2.",
+      "threshold": 0.977155,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "name"
+              },
+              {
+                "name": "email"
+              }
+            ]
+          },
+          {
+            "name": "event",
+            "fields": [
+              {
+                "name": "place"
+              },
+              {
+                "name": "date"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "contact": [
+          {
+            "name": [
+              {
+                "text": "Alice Johnson",
+                "confidence": 0.99994957447052,
+                "start": 0,
+                "end": 13
+              }
+            ],
+            "email": [
+              {
+                "text": "alice@acme.com",
+                "confidence": 0.9999971389770508,
+                "start": 15,
+                "end": 29
+              }
+            ]
+          }
+        ],
+        "event": [
+          {
+            "place": [
+              {
+                "text": "Berlin",
+                "confidence": 0.9871553182601929,
+                "start": 44,
+                "end": 50
+              }
+            ],
+            "date": [
+              {
+                "text": "May 2",
+                "confidence": 0.9999562501907349,
+                "start": 61,
+                "end": 66
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].name[0]",
+          "confidence": 0.99994957447052,
+          "margin": 0.022794574470520024
+        },
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999971389770508,
+          "margin": 0.022842138977050785
+        },
+        {
+          "path": "event[0].place[0]",
+          "confidence": 0.9871553182601929,
+          "margin": 0.010000318260192875
+        },
+        {
+          "path": "event[0].date[0]",
+          "confidence": 0.9999562501907349,
+          "margin": 0.022801250190734867
+        }
+      ]
+    },
+    {
+      "name": "borderline_reject_combined_two_structures",
+      "text": "Alice Johnson (alice@acme.com) attended the Berlin summit on May 2.",
+      "threshold": 0.997155,
+      "schema": {
+        "structures": [
+          {
+            "name": "contact",
+            "fields": [
+              {
+                "name": "name"
+              },
+              {
+                "name": "email"
+              }
+            ]
+          },
+          {
+            "name": "event",
+            "fields": [
+              {
+                "name": "place"
+              },
+              {
+                "name": "date"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "expected": {
+        "contact": [
+          {
+            "name": [
+              {
+                "text": "Alice Johnson",
+                "confidence": 0.99994957447052,
+                "start": 0,
+                "end": 13
+              }
+            ],
+            "email": [
+              {
+                "text": "alice@acme.com",
+                "confidence": 0.9999971389770508,
+                "start": 15,
+                "end": 29
+              }
+            ]
+          }
+        ],
+        "event": [
+          {
+            "place": [],
+            "date": [
+              {
+                "text": "May 2",
+                "confidence": 0.9999562501907349,
+                "start": 61,
+                "end": 66
+              }
+            ]
+          }
+        ]
+      },
+      "margins": [
+        {
+          "path": "contact[0].name[0]",
+          "confidence": 0.99994957447052,
+          "margin": 0.002794574470520006
+        },
+        {
+          "path": "contact[0].email[0]",
+          "confidence": 0.9999971389770508,
+          "margin": 0.0028421389770507677
+        },
+        {
+          "path": "event[0].date[0]",
+          "confidence": 0.9999562501907349,
+          "margin": 0.0028012501907348497
+        }
+      ]
+    }
+  ]
+}

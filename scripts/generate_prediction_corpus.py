@@ -34,6 +34,10 @@ Usage
     # v1 span checkpoint (default, unchanged)
     /path/to/GLiNER2/.venv/bin/python scripts/generate_prediction_corpus.py
 
+    # the v1 checkpoints with the `count_lstm` counting layer
+    /path/to/GLiNER2/.venv/bin/python scripts/generate_prediction_corpus.py \
+        --model fastino/gliner2-large-v1        # or fastino/gliner2-multi-v1
+
     # GLiNER 2.5 boundary checkpoint (needs the gliner2 2.0.0 venv, scripts/requirements-gliner25.txt)
     /Users/tmwstw/Documents/mnemos/gliner2-ref/.venv/bin/python \
         scripts/generate_prediction_corpus.py --architecture boundary \
@@ -41,7 +45,8 @@ Usage
 
 Output
 ------
-    ../Tests/GLiNER2SwiftTests/Fixtures/prediction_corpus/corpus.json                 (span)
+    ../Tests/GLiNER2SwiftTests/Fixtures/prediction_corpus/corpus.json                 (span, base)
+    ../Tests/GLiNER2SwiftTests/Fixtures/prediction_corpus_span/<large|multi>/corpus.json
     ../Tests/GLiNER2SwiftTests/Fixtures/prediction_corpus_boundary/<small|base|multi>/corpus.json
 
 Boundary mode (``--architecture boundary``)
@@ -94,9 +99,13 @@ def model_size_name(model_id: str) -> str:
 
 
 def default_output_dir(architecture: str, model_id: str) -> Path:
+    size = model_size_name(model_id)
     if architecture == "boundary":
-        return FIXTURES_DIR / "prediction_corpus_boundary" / model_size_name(model_id)
-    return FIXTURES_DIR / "prediction_corpus"
+        return FIXTURES_DIR / "prediction_corpus_boundary" / size
+    # gliner2-base-v1 keeps its historical location; the other v1 checkpoints get one each.
+    if size == "base":
+        return FIXTURES_DIR / "prediction_corpus"
+    return FIXTURES_DIR / "prediction_corpus_span" / size
 
 
 def load_model(architecture: str, model_id: str):
@@ -109,7 +118,40 @@ def load_model(architecture: str, model_id: str):
             raise SystemExit(f"{model_id} is not a boundary checkpoint")
         return model
     from gliner2 import GLiNER2
-    return GLiNER2.from_pretrained(model_id)
+    model = GLiNER2.from_pretrained(model_id)
+    pin_structure_field_order(model)
+    return model
+
+
+def pin_structure_field_order(model) -> None:
+    """Make the structure prompt follow the fields' declaration order.
+
+    gliner2 < 2.0 builds it from ``list(set(fields))``, i.e. in ``str`` hash order, which
+    changes from one process to the next (PYTHONHASHSEED). The scores depend on that
+    order — by about 0.03 on an unsaturated choice field of gliner2-multi-v1 — so
+    without this the corpus is not reproducible. gliner2 2.0.0 fixed it upstream by preserving
+    declaration order, which is also what Swift does; on that runtime this is a no-op.
+    """
+    processor = model.processor
+    process, transform = processor._process_json_structures, processor._transform_schema
+    declared = {}
+
+    def process_pinned(schema, *args, **kwargs):
+        declared.clear()
+        for item in schema.get("json_structures", []):
+            for parent, fields in item.items():
+                order = declared.setdefault(parent, [])
+                order.extend(name for name in fields if name not in order)
+        return process(schema, *args, **kwargs)
+
+    def transform_pinned(parent, fields, child_prefix, *args, **kwargs):
+        order = declared.get(parent)
+        if child_prefix == processor.C_TOKEN and order and set(order) == set(fields):
+            fields = list(order)
+        return transform(parent, fields, child_prefix, *args, **kwargs)
+
+    processor._process_json_structures = process_pinned
+    processor._transform_schema = transform_pinned
 
 # --------------------------------------------------------------------------------------
 # Corpus definition
@@ -548,13 +590,17 @@ def main():
     parser.add_argument("--architecture", choices=("span", "boundary"), default="span")
     parser.add_argument("--model", default=None, help="HF id or local checkpoint directory")
     parser.add_argument("--output", default=None, help="Output directory (default per architecture)")
+    parser.add_argument("--model-name", default=None,
+                        help="Name recorded in the corpus and used for the default output "
+                             "directory (default: --model); for a local --model directory")
     args = parser.parse_args()
 
-    MODEL_ID = args.model or DEFAULT_MODELS[args.architecture]
+    MODEL_SOURCE = args.model or DEFAULT_MODELS[args.architecture]
+    MODEL_ID = args.model_name or MODEL_SOURCE
     OUTPUT_DIR = Path(args.output) if args.output else default_output_dir(args.architecture, MODEL_ID)
 
-    print(f"Loading {MODEL_ID} ({args.architecture}) ...")
-    model = load_model(args.architecture, MODEL_ID)
+    print(f"Loading {MODEL_SOURCE} ({args.architecture}) ...")
+    model = load_model(args.architecture, MODEL_SOURCE)
     if hasattr(model, "eval"):
         model.eval()
 

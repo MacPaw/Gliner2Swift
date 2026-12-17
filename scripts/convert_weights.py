@@ -27,8 +27,10 @@ The output directory is self-contained and loads directly through
 
 What it does to the weights (v1 "span" checkpoints, `config.architecture` absent/"span"):
   - DeBERTa encoder (disentangled attention, share_att_key=true — NO pos_key/query_proj)
-  - SpanMarkerV0 span representation, CountLSTMv2 (GRU + DownscaledTransformer),
-    classifier / count-prediction MLPs
+  - SpanMarkerV0 span representation, classifier / count-prediction MLPs, and the
+    counting layer the checkpoint was trained with (`counting_layer` in config.json, which
+    is copied through): CountLSTMv2 (GRU + DownscaledTransformer; gliner2-base-v1) or
+    CountLSTM (GRU + MLP projector; gliner2-large-v1, gliner2-multi-v1)
   - PyTorch snake_case -> Swift camelCase key remapping
   - DownscaledTransformer combined in_proj -> split q/k/v
 
@@ -155,6 +157,8 @@ def map_weight_name(pytorch_name: str) -> str:
         "count_embed.transformer.in_projector": "countEmbed.transformer.inProjector",
         "count_embed.transformer.out_projector": "countEmbed.transformer.outProjector",
         "count_embed.transformer.transformer.layers": "countEmbed.transformer.transformerLayers",
+        # CountLSTM (`count_lstm`) projector MLP; Sequential slot numbers (.0 / .2) are kept.
+        "count_embed.projector": "countEmbed.projector",
     }
     for pt_prefix, swift_prefix in mappings.items():
         if pytorch_name.startswith(pt_prefix):
@@ -279,7 +283,8 @@ def convert_to_swift_keys(weights: Dict[str, torch.Tensor]) -> Dict[str, torch.T
 
     out: Dict[str, torch.Tensor] = dict(encoder)  # encoder passes through unchanged
 
-    # DownscaledTransformer layers need in_proj splitting before name mapping.
+    # DownscaledTransformer layers need in_proj splitting before name mapping. A
+    # `count_lstm` checkpoint has no such layers; the loop then finds nothing to convert.
     for layer_idx in (0, 1):
         prefix = f"count_embed.transformer.transformer.layers.{layer_idx}"
         for name, tensor in convert_transformer_layer_weights(model, prefix).items():
@@ -397,8 +402,13 @@ def write_config(model: str, output_dir: Path, quantize: bool, bits: int, group_
 
 
 def copy_side_cars(model: str, output_dir: Path, architecture: str = "span") -> None:
-    """Copy tokenizer files (config.json is handled by write_config); for boundary
-    checkpoints also `encoder_config/config.json`."""
+    """Copy tokenizer files (config.json is handled by write_config) and
+    `encoder_config/config.json`.
+
+    The top-level config carries no encoder dimensions, so without the encoder config the
+    Swift loader builds deberta-v3-base. That is right for gliner2-base-v1 only: a
+    converted gliner2-large-v1 / gliner2-multi-v1 directory would not load. A boundary
+    checkpoint must have the file; an older span one may not."""
     for name in SIDE_CAR_FILES:
         if name == "config.json":
             continue
@@ -406,13 +416,16 @@ def copy_side_cars(model: str, output_dir: Path, architecture: str = "span") -> 
         if src:
             shutil.copyfile(src, output_dir / name)
             print(f"  copied {name}")
-    if architecture == "boundary":
-        src = resolve_source_file(model, ENCODER_CONFIG_FILE)
-        if src is None:
+    src = resolve_source_file(model, ENCODER_CONFIG_FILE)
+    if src is None:
+        if architecture == "boundary":
             raise FileNotFoundError(f"{ENCODER_CONFIG_FILE} not found for '{model}'")
-        (output_dir / "encoder_config").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, output_dir / ENCODER_CONFIG_FILE)
-        print(f"  copied {ENCODER_CONFIG_FILE}")
+        print(f"  WARNING: no {ENCODER_CONFIG_FILE} for '{model}'; Swift will assume "
+              "deberta-v3-base encoder dimensions")
+        return
+    (output_dir / "encoder_config").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, output_dir / ENCODER_CONFIG_FILE)
+    print(f"  copied {ENCODER_CONFIG_FILE}")
 
 
 def push_to_hub(output_dir: Path, repo_id: str, private: bool, message: str) -> None:
