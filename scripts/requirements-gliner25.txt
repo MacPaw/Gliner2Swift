@@ -3,7 +3,7 @@
 # Python 3.11.15
 accelerate==1.14.0
 annotated-types==0.8.0
-certifi==2026.7.22
+certifi==2026.10.18
 charset-normalizer==3.5.1
 filelock==3.32.5
 fsspec==2026.7.0
@@ -30,7 +30,7 @@ requests==2.34.2
 safetensors==0.8.0
 scipy==1.17.1
 sentencepiece==0.2.2
-setuptools==84.0.0
+setuptools==84.1.0
 sympy==1.14.0
 tokenizers==0.22.2
 torch==2.14.0
