@@ -156,7 +156,8 @@ public final class DocumentCandidatePool: Module {
     ///   - startLogits / endLogits: `[B, Q, N]` (any float dtype; used in fp32 here)
     public func callAsFunction(
         boundaryStates: MLXArray, boundaryMask: MLXArray, queryMask: MLXArray,
-        startLogits: MLXArray, endLogits: MLXArray
+        startLogits: MLXArray, endLogits: MLXArray,
+        required: (indices: MLXArray, valid: MLXArray)? = nil
     ) -> Pooled {
         let B = boundaryStates.dim(0), N = boundaryStates.dim(1)
         let Q = queryMask.dim(1)
@@ -222,6 +223,14 @@ public final class DocumentCandidatePool: Module {
             allKeys = MLX.concatenated([quotaKeys, pairKeys], axis: -1)
             allScores = MLX.concatenated([quotaScores, unionPairScore], axis: -1)
             allValid = MLX.concatenated([quotaValid, pairValid], axis: -1)
+        }
+
+        // Caller-provided spans enter above every quota band (Python: gold injection with probability 1).
+        if let required {
+            let keys = (required.indices[.ellipsis, 0] * Int32(N) + required.indices[.ellipsis, 1]).reshaped([B, -1]).asType(.int32)
+            allKeys = MLX.concatenated([allKeys, keys], axis: -1)
+            allScores = MLX.concatenated([allScores, MLXArray.full(keys.shape, values: MLXArray(-BoundaryOps.maskLogit))], axis: -1)
+            allValid = MLX.concatenated([allValid, required.valid.reshaped([B, -1])], axis: -1)
         }
 
         // Always at least `poolSize` slots so the dedup output has a fixed width.
@@ -676,5 +685,47 @@ public final class BoundaryHead: Module {
             indices: indices, validMask: legal, compatLogits: compat,
             marginals: marginals, textLengths: textLengths,
             tokenStates: tokenStates, textMask: textMask)
+    }
+
+    /// Score caller-provided half-open spans inside the shared candidate pool, the way
+    /// gliner2 2.2 does (`_score_explicit_spans_shared`): pooled spans attend to each other,
+    /// so a requested span is scored together with the pool's own candidates. Unlike
+    /// `scoreExplicitSpans` (gliner2 2.0), a score here depends on the other spans and queries.
+    ///
+    /// - Returns: `[B, Q, C]` logits, -1e4 where the span is illegal, masked, or did not fit the pool.
+    func scorePooledSpans(
+        tokenStates: MLXArray, textMask: MLXArray,
+        queryStates: MLXArray, queryMask: MLXArray,
+        indices: MLXArray, validMask: MLXArray? = nil
+    ) -> MLXArray {
+        let B = indices.dim(0)
+        let textLengths = textMask.asType(.int32).sum(axis: -1)
+        let boundary = boundaryEncoder(tokenStates, textLengths: textLengths)
+        let marginals = boundaryQueryHead(
+            boundaryStates: boundary.states, boundaryMask: boundary.mask,
+            tokenStates: tokenStates, textMask: textMask,
+            queryStates: queryStates, queryMask: queryMask)
+        let starts = indices[.ellipsis, 0]
+        let ends = indices[.ellipsis, 1]
+        var legal = BoundaryOps.and(
+            BoundaryOps.and(starts .>= Int32(0), ends .> starts),
+            BoundaryOps.and(ends .<= textLengths.reshaped([B, 1, 1]), queryMask.expandedDimensions(axis: -1)))
+        if let validMask { legal = BoundaryOps.and(legal, validMask) }
+
+        let zero = MLXArray(Int32(0))
+        let safe = MLX.which(legal.expandedDimensions(axis: -1), indices, zero)
+        let pooled = sharedPoolBuilder(
+            boundaryStates: boundary.states, boundaryMask: boundary.mask, queryMask: queryMask,
+            startLogits: marginals.startLogits, endLogits: marginals.endLogits, required: (safe, legal))
+        let scored = sharedPoolScorer(
+            pooled: pooled, boundaryStates: boundary.states,
+            tokenStates: tokenStates, textMask: textMask, textLengths: textLengths,
+            queryStates: queryStates, queryMask: queryMask, marginals: marginals)
+        let P = pooled.indices.dim(1)
+        let same = (indices.expandedDimensions(axis: 3) .== pooled.indices.reshaped([B, 1, 1, P, 2])).all(axis: -1)
+        let match = BoundaryOps.and(same, pooled.mask.reshaped([B, 1, 1, P]))
+        let position = MLX.argMax(match.asType(.int32), axis: -1)
+        let scores = MLX.takeAlong(scored.score.transposed(0, 2, 1), position, axis: 2)
+        return MLX.which(BoundaryOps.and(legal, match.any(axis: -1)), scores, MLXArray(BoundaryOps.maskLogit))
     }
 }

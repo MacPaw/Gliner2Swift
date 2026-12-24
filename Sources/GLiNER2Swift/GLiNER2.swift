@@ -692,7 +692,7 @@ public class GLiNER2 {
     /// early and forces the wait; the first real sync is the span-score readback. Dropping
     /// the `asyncEval` entirely would not overlap anything — MLX schedules nothing until
     /// something depends on it.
-    private func encodeBatch(_ batch: PreprocessedBatch) -> MLXArray {
+    func encodeBatch(_ batch: PreprocessedBatch) -> MLXArray {
         let hiddenStates = model
             .encode(batch.inputIds, attentionMask: batch.attentionMask)
             .lastHiddenState  // [batch, seq_len, hidden]
