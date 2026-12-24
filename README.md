@@ -182,6 +182,27 @@ W_merged = W_base + (lora_B @ lora_A) * (alpha / r)
 
 This produces numerically identical results to Python's `model.load_adapter()` + `model.merge_lora()` pipeline.
 
+### Switching an adapter on and off
+
+`AdapterSwitch` keeps the base weights and the merged weights in memory and swaps them without reading the checkpoint again. Tensors the adapter does not touch are shared. It needs an unquantized model.
+
+```swift
+let adapter = try AdapterSwitch(model: model, adapterDirectory: "/path/to/adapter")
+adapter.use(true)   // adapted weights
+adapter.use(false)  // base weights
+```
+
+## Scoring Known Spans
+
+For a GLiNER 2.5 model, `scoreKnownSpans` scores spans you already have against every label in one encoder pass, instead of searching for them. Offsets are Unicode scalars, half open; the result is one logit per label, or `nil` for a span that covers no word.
+
+```swift
+let logits = model.scoreKnownSpans(
+    text: "Tim Cook is the CEO of Apple", labels: ["person", "company"], spans: [0..<8, 23..<28])
+```
+
+Scores match Python gliner2 2.2, where the spans of one call are scored together and can affect each other.
+
 ## Architecture
 
 GLiNER2Swift is a direct port of the Python GLiNER2 implementation, achieving numerical parity with the reference implementation:
